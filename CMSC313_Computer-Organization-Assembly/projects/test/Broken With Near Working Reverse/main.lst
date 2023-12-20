@@ -1,0 +1,660 @@
+     1                                  extern weave
+     2                                  extern read 
+     3                                  extern count
+     4                                  extern display
+     5                                  extern freeArray
+     6                                  extern malloc
+     7                                  
+     8                                  section .data
+     9                                  ; Variables for reverse
+    10 00000000 456E7465722061206C-     promptnum:    db "Enter a location value", 10, 0
+    10 00000009 6F636174696F6E2076-
+    10 00000012 616C75650A00       
+    11                                  promptactnum  equ $-promptnum
+    12                                  
+    13 00000018 43757272656E74206D-     revanswer:    db "Current message", 10, 0
+    13 00000021 6573736167650A00   
+    14                                  noedit        equ $-revanswer
+    15                                  
+    16 00000029 52657665727365640A-     editanswer:   db "Reversed", 10, 0
+    16 00000032 00                 
+    17                                  yesedit       equ $-editanswer
+    18                                  
+    19                                  ; Other variables used
+    20 00000033 456E6372797074696F-     promptmenu:   db "Encryption Menu Options", 10, 0
+    20 0000003C 6E204D656E75204F70-
+    20 00000045 74696F6E730A00     
+    21                                  promptmenu_len    equ $-promptmenu
+    22                                  
+    23 0000004C 73202D2073686F7720-     promptmenuone:     db "s - show current messages", 10, 0
+    23 00000055 63757272656E74206D-
+    23 0000005E 657373616765730A00 
+    24                                  promptmenuone_len  equ $-promptmenuone
+    25                                  
+    26 00000067 72202D207265616420-     promptmenutwo:     db "r - read new message", 10, 0
+    26 00000070 6E6577206D65737361-
+    26 00000079 67650A00           
+    27                                  promptmenutwo_len  equ $-promptmenutwo
+    28                                  
+    29 0000007D 65202D207472616E73-     promptmenuthree:   db "e - transform", 10, 0
+    29 00000086 666F726D0A00       
+    30                                  promptmenuthree_len equ $-promptmenuthree
+    31                                  
+    32 0000008C 70202D207072696E74-     promptmenufour:    db "p - print stats", 10, 0
+    32 00000095 2073746174730A00   
+    33                                  promptmenufour_len equ $-promptmenufour
+    34                                  
+    35 0000009D 71202D207175697420-     promptmenufive:    db "q - quit program", 10, 0
+    35 000000A6 70726F6772616D0A00 
+    36                                  promptmenufive_len equ $-promptmenufive
+    37                                  
+    38 000000AF 656E746572206F7074-     promptoption:      db "enter option letter ->", 0
+    38 000000B8 696F6E206C65747465-
+    38 000000C1 72202D3E00         
+    39                                  promptoption_len   equ $-promptoption
+    40                                  
+    41 000000C6 496E76616C6964206F-     prompterror:       db "Invalid option! Try again!",10, 0
+    41 000000CF 7074696F6E21205472-
+    41 000000D8 7920616761696E210A-
+    41 000000E1 00                 
+    42                                  prompterror_len    equ $-prompterror
+    43                                  
+    44 000000E2 546869732069732074-     original_message: db 'This is the original message.', 0
+    44 000000EB 6865206F726967696E-
+    44 000000F4 616C206D6573736167-
+    44 000000FD 652E00             
+    45                                  original_message_len equ $-original_message
+    46                                  
+    47 00000100 596F7520666F756E64-     z_message: db "You found the easter egg!", 10, 0
+    47 00000109 207468652065617374-
+    47 00000112 657220656767210A00 
+    48                                  z_message_len equ $-z_message
+    49                                  
+    50                                  
+    51                                  section .bss
+    52                                  ; Variables for reverse
+    53 00000000 ??                      enteredStringLength resb 1
+    54 00000001 ??                      stringLength resb 1
+    55 00000002 ????                    enteredIndex resb 2
+    56 00000004 ??                      enteredReversePoint resb 1
+    57 00000005 ??                      reversePointInt resb 1
+    58 00000006 <res 63h>               reversedString resb 99
+    59                                  
+    60                                  ; Other variables used
+    61 00000069 ??                      z_counter resb 1
+    62 0000006A <res 50h>               array_str resq 10
+    63 000000BA ????                    userchoice resb 2
+    64 000000BC ????                    random1 resb 2
+    65 000000BE ????                    random2 resb 2
+    66                                  
+    67                                  section .text
+    68                                  
+    69                                  global main
+    70                                  main:
+    71                                  ; Allocation 1
+    72 00000000 BF1E000000              mov rdi, original_message_len
+    73 00000005 E8(00000000)            call malloc               
+    74 0000000A 48890425[6A000000]      mov [array_str], rax
+    75 00000012 48BE-                   mov rsi, original_message         
+    75 00000014 [E200000000000000] 
+    76 0000001C 4889C7                  mov rdi, rax              
+    77 0000001F E82D060000              call copyString                  
+    78                                  
+    79                                  ; Allocation 2
+    80 00000024 BF1E000000              mov rdi, original_message_len        
+    81 00000029 E8(00000000)            call malloc                
+    82 0000002E 48890425[72000000]      mov [array_str + 8], rax
+    83 00000036 48BE-                   mov rsi, original_message         
+    83 00000038 [E200000000000000] 
+    84 00000040 4889C7                  mov rdi, rax              
+    85 00000043 E809060000              call copyString 
+    86                                  
+    87                                  ; Allocation 3
+    88 00000048 BF1E000000              mov rdi, original_message_len        
+    89 0000004D E8(00000000)            call malloc                
+    90 00000052 48890425[7A000000]      mov [array_str + 16], rax
+    91 0000005A 48BE-                   mov rsi, original_message         
+    91 0000005C [E200000000000000] 
+    92 00000064 4889C7                  mov rdi, rax              
+    93 00000067 E8E5050000              call copyString    
+    94                                  
+    95                                  ; Allocation 4
+    96 0000006C BF1E000000              mov rdi, original_message_len        
+    97 00000071 E8(00000000)            call malloc                
+    98 00000076 48890425[82000000]      mov [array_str + 24], rax
+    99 0000007E 48BE-                   mov rsi, original_message         
+    99 00000080 [E200000000000000] 
+   100 00000088 4889C7                  mov rdi, rax              
+   101 0000008B E8C1050000              call copyString  
+   102                                  
+   103                                  ; Allocation 5
+   104 00000090 BF1E000000              mov rdi, original_message_len        
+   105 00000095 E8(00000000)            call malloc                
+   106 0000009A 48890425[8A000000]      mov [array_str + 32], rax
+   107 000000A2 48BE-                   mov rsi, original_message         
+   107 000000A4 [E200000000000000] 
+   108 000000AC 4889C7                  mov rdi, rax              
+   109 000000AF E89D050000              call copyString  
+   110                                  
+   111                                  ; Allocation 6
+   112 000000B4 BF1E000000              mov rdi, original_message_len        
+   113 000000B9 E8(00000000)            call malloc                
+   114 000000BE 48890425[92000000]      mov [array_str + 40], rax
+   115 000000C6 48BE-                   mov rsi, original_message         
+   115 000000C8 [E200000000000000] 
+   116 000000D0 4889C7                  mov rdi, rax              
+   117 000000D3 E879050000              call copyString    
+   118                                  
+   119                                  ; Allocation 7
+   120 000000D8 BF1E000000              mov rdi, original_message_len        
+   121 000000DD E8(00000000)            call malloc                
+   122 000000E2 48890425[9A000000]      mov [array_str + 48], rax
+   123 000000EA 48BE-                   mov rsi, original_message         
+   123 000000EC [E200000000000000] 
+   124 000000F4 4889C7                  mov rdi, rax              
+   125 000000F7 E855050000              call copyString    
+   126                                  
+   127                                  ; Allocation 8
+   128 000000FC BF1E000000              mov rdi, original_message_len        
+   129 00000101 E8(00000000)            call malloc                
+   130 00000106 48890425[A2000000]      mov [array_str + 56], rax
+   131 0000010E 48BE-                   mov rsi, original_message         
+   131 00000110 [E200000000000000] 
+   132 00000118 4889C7                  mov rdi, rax              
+   133 0000011B E831050000              call copyString  
+   134                                  
+   135                                  ; Allocation 9
+   136 00000120 BF1E000000              mov rdi, original_message_len        
+   137 00000125 E8(00000000)            call malloc                
+   138 0000012A 48890425[AA000000]      mov [array_str + 64], rax
+   139 00000132 48BE-                   mov rsi, original_message         
+   139 00000134 [E200000000000000] 
+   140 0000013C 4889C7                  mov rdi, rax              
+   141 0000013F E80D050000              call copyString    
+   142                                  
+   143                                  ; Allocation 10
+   144 00000144 BF1E000000              mov rdi, original_message_len        
+   145 00000149 E8(00000000)            call malloc                
+   146 0000014E 48890425[B2000000]      mov [array_str + 72], rax
+   147 00000156 48BE-                   mov rsi, original_message         
+   147 00000158 [E200000000000000] 
+   148 00000160 4889C7                  mov rdi, rax              
+   149 00000163 E8E9040000              call copyString
+   150                                  
+   151                                  
+   152                                  mainmenu:
+   153                                  ; Outputs Menu options
+   154 00000168 BF01000000              mov rdi, 1
+   155 0000016D B801000000              mov rax, 1
+   156 00000172 48BE-                   mov rsi, promptmenu
+   156 00000174 [3300000000000000] 
+   157 0000017C BA19000000              mov rdx, promptmenu_len
+   158 00000181 0F05                    syscall
+   159                                  
+   160 00000183 BF01000000              mov rdi, 1
+   161 00000188 B801000000              mov rax, 1
+   162 0000018D 48BE-                   mov rsi, promptmenuone
+   162 0000018F [4C00000000000000] 
+   163 00000197 BA1B000000              mov rdx, promptmenuone_len
+   164 0000019C 0F05                    syscall
+   165                                  
+   166 0000019E BF01000000              mov rdi, 1
+   167 000001A3 B801000000              mov rax, 1
+   168 000001A8 48BE-                   mov rsi, promptmenutwo
+   168 000001AA [6700000000000000] 
+   169 000001B2 BA16000000              mov rdx, promptmenutwo_len
+   170 000001B7 0F05                    syscall
+   171                                  
+   172 000001B9 BF01000000              mov rdi, 1
+   173 000001BE B801000000              mov rax, 1
+   174 000001C3 48BE-                   mov rsi, promptmenuthree
+   174 000001C5 [7D00000000000000] 
+   175 000001CD BA0F000000              mov rdx, promptmenuthree_len
+   176 000001D2 0F05                    syscall
+   177                                  
+   178 000001D4 BF01000000              mov rdi, 1
+   179 000001D9 B801000000              mov rax, 1
+   180 000001DE 48BE-                   mov rsi, promptmenufour
+   180 000001E0 [8C00000000000000] 
+   181 000001E8 BA11000000              mov rdx, promptmenufour_len
+   182 000001ED 0F05                    syscall
+   183                                  
+   184 000001EF BF01000000              mov rdi, 1
+   185 000001F4 B801000000              mov rax, 1
+   186 000001F9 48BE-                   mov rsi, promptmenufive
+   186 000001FB [9D00000000000000] 
+   187 00000203 BA12000000              mov rdx, promptmenufive_len
+   188 00000208 0F05                    syscall
+   189                                  
+   190 0000020A BF01000000              mov rdi, 1
+   191 0000020F B801000000              mov rax, 1
+   192 00000214 48BE-                   mov rsi, promptoption
+   192 00000216 [AF00000000000000] 
+   193 0000021E BA17000000              mov rdx, promptoption_len
+   194 00000223 0F05                    syscall
+   195                                  
+   196                                  ; Takes in users input
+   197 00000225 BF00000000              mov rdi, 0 
+   198 0000022A B800000000              mov rax, 0        
+   199 0000022F 48BE-                   mov rsi, userchoice   
+   199 00000231 [BA00000000000000] 
+   200 00000239 BA02000000              mov rdx, 2        
+   201 0000023E 0F05                    syscall
+   202                                  
+   203                                  inputValidation:
+   204                                  ; Converts to upper if in lower case
+   205 00000240 803C25[BA000000]61      cmp byte [userchoice], 'a'
+   206 00000248 7C14                    jl runFunction
+   207 0000024A 803C25[BA000000]7A      cmp byte [userchoice], 'z'
+   208 00000252 7F0A                    jg runFunction
+   209                                  
+   210                                  convertToUpper:
+   211 00000254 802C25[BA000000]20      sub byte [userchoice], 32
+   212 0000025C EB00                    jmp runFunction
+   213                                  
+   214                                  runFunction:
+   215                                  ; Compare the input to each valid option (now in uppercase)
+   216 0000025E 803C25[BA000000]53      cmp byte [userchoice], 'S'
+   217 00000266 0F84A6000000            je displayCall
+   218 0000026C 803C25[BA000000]52      cmp byte [userchoice], 'R'
+   219 00000274 0F84AC000000            je readCall
+   220 0000027A 803C25[BA000000]45      cmp byte [userchoice], 'E'
+   221 00000282 0F845E010000            je transform
+   222 00000288 803C25[BA000000]50      cmp byte [userchoice], 'P'
+   223 00000290 0F84F0000000            je stats
+   224 00000296 803C25[BA000000]51      cmp byte [userchoice], 'Q'
+   225 0000029E 0F84CD030000            je exit
+   226                                  
+   227                                  error:
+   228                                  ; Check if input is 'Z'
+   229 000002A4 8A0425[BA000000]        mov al, [userchoice]
+   230 000002AB 3C5A                    cmp al, 'Z'
+   231 000002AD 740A                    je increment_z_counter
+   232                                  
+   233                                  ; Reset Z counter if input is not Z
+   234 000002AF C60425[69000000]00      mov byte [z_counter], 0
+   235 000002B7 EB39                    jmp display_error_message
+   236                                  
+   237                                  increment_z_counter:
+   238                                  ; Increments z
+   239 000002B9 FE0425[69000000]        inc byte [z_counter]
+   240                                  ; Checks if counter reached 4
+   241 000002C0 803C25[69000000]04      cmp byte [z_counter], 4
+   242 000002C8 7528                    jne display_error_message
+   243                                  
+   244                                  ; Output message for four Zs
+   245 000002CA BF01000000              mov rdi, 1
+   246 000002CF B801000000              mov rax, 1
+   247 000002D4 48BE-                   mov rsi, z_message
+   247 000002D6 [0001000000000000] 
+   248 000002DE BA1B000000              mov rdx, z_message_len
+   249 000002E3 0F05                    syscall
+   250                                  ; Reset Z counter
+   251 000002E5 C60425[69000000]00      mov byte [z_counter], 0
+   252 000002ED E976FEFFFF              jmp mainmenu
+   253                                  
+   254                                  display_error_message:
+   255                                  ; Outputs error message then goes to menu
+   256 000002F2 BF01000000              mov rdi, 1
+   257 000002F7 B801000000              mov rax, 1
+   258 000002FC 48BE-                   mov rsi, prompterror
+   258 000002FE [C600000000000000] 
+   259 00000306 BA1C000000              mov rdx, prompterror_len
+   260 0000030B 0F05                    syscall
+   261 0000030D E956FEFFFF              jmp mainmenu
+   262                                  
+   263                                  displayCall:
+   264                                  ; Loads array so it can be passed through
+   265                                  ; Calls function then goes back to menu
+   266 00000312 48BF-                   mov rdi, array_str
+   266 00000314 [6A00000000000000] 
+   267 0000031C E8(00000000)            call display
+   268 00000321 E942FEFFFF              jmp mainmenu
+   269                                  
+   270                                  readCall:
+   271                                  ; Outputs message telling user to input
+   272                                  ; string index to change
+   273 00000326 BF01000000              mov rdi, 1
+   274 0000032B B801000000              mov rax, 1
+   275 00000330 48BE-                   mov rsi, promptnum
+   275 00000332 [0000000000000000] 
+   276 0000033A BA18000000              mov rdx, promptactnum
+   277 0000033F 0F05                    syscall
+   278                                  
+   279                                  ; Reads the users input
+   280 00000341 B800000000              mov rax, 0  
+   281 00000346 BF00000000              mov rdi, 0 
+   282 0000034B 48BE-                   mov rsi, enteredIndex
+   282 0000034D [0200000000000000] 
+   283 00000355 BA02000000              mov rdx, 2
+   284 0000035A 0F05                    syscall
+   285                                  
+   286                                  ; Convert ASCII to integer and loads to rax
+   287                                  ; then puts into r10
+   288 0000035C 8A0425[02000000]        mov al, byte [enteredIndex]
+   289 00000363 2C30                    sub al, '0'
+   290 00000365 4188C2                  mov r10b, al
+   291                                  
+   292                                  ; Converts r10 so it can be to access
+   293                                  ; index in the array
+   294 00000368 4D0FB6D2                movzx r10, r10b 
+   295 0000036C 4C89D6                  mov rsi, r10
+   296                                  
+   297                                  ; Loads array so it can be passed through
+   298                                  ; Calls function then goes back to menu
+   299 0000036F 48BF-                   mov rdi, array_str
+   299 00000371 [6A00000000000000] 
+   300 00000379 4831C0                  xor rax, rax
+   301 0000037C E8(00000000)            call read
+   302 00000381 E9E2FDFFFF              jmp mainmenu
+   303                                  
+   304                                  stats:
+   305                                  ; Outputs message telling user to input
+   306                                  ; string index to change
+   307 00000386 BF01000000              mov rdi, 1
+   308 0000038B B801000000              mov rax, 1
+   309 00000390 48BE-                   mov rsi, promptnum
+   309 00000392 [0000000000000000] 
+   310 0000039A BA18000000              mov rdx, promptactnum
+   311 0000039F 0F05                    syscall
+   312                                  
+   313                                  ; Reads the users input
+   314 000003A1 B800000000              mov rax, 0  
+   315 000003A6 BF00000000              mov rdi, 0 
+   316 000003AB 48BE-                   mov rsi, enteredIndex
+   316 000003AD [0200000000000000] 
+   317 000003B5 BA02000000              mov rdx, 2
+   318 000003BA 0F05                    syscall
+   319                                  
+   320                                  ; Convert ASCII to integer and loads to rax
+   321                                  ; then puts into r10
+   322 000003BC 8A0425[02000000]        mov al, byte [enteredIndex]
+   323 000003C3 2C30                    sub al, '0'
+   324 000003C5 4188C2                  mov r10b, al
+   325                                  
+   326                                  ; Converts r10 so it can be to access
+   327                                  ; index in the array
+   328 000003C8 4D0FB6D2                movzx r10, r10b 
+   329 000003CC 4C89D6                  mov rsi, r10
+   330                                  
+   331                                  ; Loads array so it can be passed through
+   332                                  ; Calls function then goes back to menu
+   333 000003CF 48BF-                   mov rdi, array_str
+   333 000003D1 [6A00000000000000] 
+   334 000003D9 4831C0                  xor rax, rax
+   335 000003DC E8(00000000)            call count
+   336 000003E1 E982FDFFFF              jmp mainmenu
+   337                                  
+   338                                  transform:
+   339                                  ; Outputs message telling user to input
+   340                                  ; string index to change
+   341 000003E6 BF01000000              mov rdi, 1
+   342 000003EB B801000000              mov rax, 1
+   343 000003F0 48BE-                   mov rsi, promptnum
+   343 000003F2 [0000000000000000] 
+   344 000003FA BA18000000              mov rdx, promptactnum
+   345 000003FF 0F05                    syscall
+   346                                  
+   347                                  ; Reads the users input
+   348 00000401 B800000000              mov rax, 0  
+   349 00000406 BF00000000              mov rdi, 0 
+   350 0000040B 48BE-                   mov rsi, enteredIndex
+   350 0000040D [0200000000000000] 
+   351 00000415 BA02000000              mov rdx, 2
+   352 0000041A 0F05                    syscall
+   353                                  
+   354                                  ; Convert ASCII to integer and loads to rax
+   355                                  ; then puts into r10
+   356 0000041C 8A0425[02000000]        mov al, byte [enteredIndex]
+   357 00000423 2C30                    sub al, '0'
+   358 00000425 4188C2                  mov r10b, al
+   359                                  
+   360                                  ; Converts r10 so it can be to access
+   361                                  ; index in the array
+   362 00000428 4D0FB6D2                movzx r10, r10b 
+   363 0000042C 4C89D6                  mov rsi, r10
+   364                                  
+   365                                  ; Selects and jumps to weave/reverse at
+   366                                  ; random
+   367 0000042F 0F31                    rdtsc
+   368 00000431 4889D0                  mov rax, rdx
+   369 00000434 4883E001                and rax, 1
+   370 00000438 741C                    jz stringReverseCall
+   371 0000043A EB00                    jmp weaveCall
+   372                                  
+   373                                  weaveCall:
+   374 0000043C 4831C0                  xor rax, rax
+   375 0000043F 4C89D7                  mov rdi, r10
+   376 00000442 48BE-                   mov rsi, array_str
+   376 00000444 [6A00000000000000] 
+   377 0000044C E8(00000000)            call weave
+   378 00000451 E912FDFFFF              jmp mainmenu
+   379                                  
+   380                                  stringReverseCall:
+   381 00000456 E800000000              call stringReverse
+   382                                  
+   383                                  stringReverse:
+   384                                  ; Keeps track of the start of array in r10
+   385 0000045B 4831C0                  xor rax, rax
+   386 0000045E 4C89D0                  mov rax, r10         
+   387 00000461 48C1E003                shl rax, 3         
+   388 00000465 4805[6A000000]          add rax, array_str
+   389 0000046B 4C8B10                  mov r10, [rax]
+   390 0000046E 488B30                  mov rsi, [rax]  
+   391                                  
+   392                                  ; Calls function which leaves length of function
+   393                                  ; in rax
+   394 00000471 E8EA010000              call strlen
+   395                                  
+   396                                  ; Saves the input length as it was left in rax
+   397 00000476 48890425[00000000]      mov [enteredStringLength], rax
+   398 0000047E 4989C7                  mov r15, rax
+   399                                  
+   400                                  splitInput:
+   401                                  ; outputs prompt asking user where to split
+   402 00000481 B801000000              mov rax, 1
+   403 00000486 BF01000000              mov rdi, 1
+   404 0000048B 48BE-                   mov rsi, promptnum
+   404 0000048D [0000000000000000] 
+   405 00000495 BA18000000              mov rdx, promptactnum
+   406 0000049A 0F05                    syscall
+   407                                  
+   408                                  ; reads in the users responce
+   409 0000049C B800000000              mov rax, 0
+   410 000004A1 BF00000000              mov rdi, 0
+   411 000004A6 48BE-                   mov rsi, enteredReversePoint
+   411 000004A8 [0400000000000000] 
+   412 000004B0 BA02000000              mov rdx, 2
+   413 000004B5 0F05                    syscall
+   414                                  
+   415                                  splitToInt:
+   416                                  ; empties the registers being used
+   417 000004B7 4831C0                  xor rax, rax
+   418 000004BA 4831F6                  xor rsi, rsi
+   419 000004BD 4D31C0                  xor r8, r8
+   420 000004C0 4D31C9                  xor r9, r9
+   421                                  
+   422                                  ; sets registers to start points
+   423 000004C3 48BE-                   mov rsi, enteredReversePoint
+   423 000004C5 [0400000000000000] 
+   424 000004CD B800000000              mov rax, 0
+   425 000004D2 41B800000000            mov r8, 0
+   426 000004D8 41B900000000            mov r9, 0
+   427                                  
+   428                                  ; Loads in first ascii character and converts to int
+   429 000004DE 448A06                  mov r8b, [rsi] ; moves charcter into rax
+   430 000004E1 4180E830                sub r8b, 48
+   431                                  
+   432 000004E5 48FFC6                  inc rsi
+   433 000004E8 448A0E                  mov r9b, [rsi]
+   434 000004EB 4180F90A                cmp r9b, 10 ; check if ne
+   435 000004EF 7402                    je oneCharacterInt 
+   436 000004F1 EB05                    jmp twoCharacterInt
+   437                                  
+   438                                  oneCharacterInt:
+   439 000004F3 4400C0                  add al, r8b
+   440 000004F6 EB10                    jmp completeSplitConvert
+   441                                  
+   442                                  twoCharacterInt:
+   443 000004F8 4180E930                sub r9b, 48
+   444 000004FC 4D6BC00A                imul r8, r8, 10
+   445 00000500 4400C0                  add al, r8b
+   446 00000503 4400C8                  add al, r9b
+   447 00000506 EB00                    jmp completeSplitConvert
+   448                                  
+   449                                  ; assumption being made that max string size 
+   450                                  ; is 99 characters so only accounts for this
+   451                                  
+   452                                  completeSplitConvert:
+   453 00000508 880425[05000000]        mov [reversePointInt], al ; Store the right string length
+   454 0000050F 4989C6                  mov r14, rax
+   455                                  
+   456                                  checkers:
+   457                                  ; checks to see if the number enetered is between 2 and length of string
+   458                                  
+   459                                  ;mov rcx, reversePointInt
+   460                                  ;mov rbx, enteredStringLength
+   461 00000512 4983FE01                cmp r14, 1
+   462 00000516 0F8E65FFFFFF            jle splitInput
+   463                                  
+   464 0000051C 4D39F7                  cmp r15, r14
+   465 0000051F 0F8E5CFFFFFF            jle splitInput
+   466                                  
+   467                                  reverseLeft:
+   468                                  ; clears registers
+   469 00000525 4831FF                  xor rdi, rdi
+   470 00000528 4831F6                  xor rsi, rsi
+   471 0000052B 4D31C0                  xor r8, r8
+   472 0000052E 41B800000000            mov r8, 0
+   473                                  
+   474 00000534 48BF-                   mov rdi, reversedString
+   474 00000536 [0600000000000000] 
+   475 0000053E 4C89D6                  mov rsi, r10
+   476 00000541 4C030425[05000000]      add r8, [reversePointInt]
+   477 00000549 48033425[05000000]      add rsi, [reversePointInt]
+   478 00000551 48FFCE                  dec rsi
+   479                                  
+   480                                  leftLoop:
+   481 00000554 4983F800                cmp r8, 0
+   482 00000558 740F                    je reverseRight
+   483                                  
+   484 0000055A 8A06                    mov al, [rsi]
+   485 0000055C 8807                    mov [rdi], al
+   486 0000055E 48FFCE                  dec rsi
+   487 00000561 49FFC8                  dec r8
+   488 00000564 48FFC7                  inc rdi
+   489 00000567 EBEB                    jmp leftLoop
+   490                                  
+   491                                  reverseRight:
+   492                                  ; clears registers
+   493 00000569 4831C0                  xor rax, rax
+   494 0000056C 4831F6                  xor rsi, rsi
+   495 0000056F 4D31C0                  xor r8, r8
+   496 00000572 41B800000000            mov r8, 0
+   497                                  
+   498                                  ; moves variables back in
+   499 00000578 4C89D6                  mov rsi, r10
+   500 0000057B 4C01FE                  add rsi, r15
+   501 0000057E 48FFCE                  dec rsi
+   502 00000581 4D89F8                  mov r8, r15
+   503 00000584 48FFC7                  inc rdi
+   504 00000587 41BD0A000000            mov r13, 10
+   505                                  
+   506                                  rightLoop:
+   507 0000058D 4D39F0                  cmp r8, r14
+   508 00000590 741F                    je print
+   509                                  
+   510 00000592 4C3B2E                  cmp r13, [rsi]
+   511 00000595 740F                    je atNewLine
+   512                                  
+   513 00000597 8A06                    mov al, [rsi]
+   514 00000599 8807                    mov [rdi], al
+   515 0000059B 48FFCE                  dec rsi
+   516 0000059E 49FFC8                  dec r8
+   517 000005A1 48FFC7                  inc rdi
+   518 000005A4 EBE7                    jmp rightLoop
+   519                                  
+   520                                  atNewLine:
+   521 000005A6 48FFCE                  dec rsi
+   522 000005A9 49FFC8                  dec r8
+   523 000005AC 48FFC7                  inc rdi
+   524 000005AF EBDC                    jmp rightLoop
+   525                                  
+   526                                  print:
+   527 000005B1 B801000000              mov rax, 1
+   528 000005B6 BF01000000              mov rdi, 1
+   529 000005BB 48BE-                   mov rsi, revanswer
+   529 000005BD [1800000000000000] 
+   530 000005C5 BA11000000              mov rdx, noedit
+   531 000005CA 0F05                    syscall
+   532                                  
+   533 000005CC 4831C0                  xor rax, rax
+   534 000005CF 4831FF                  xor rdi, rdi
+   535 000005D2 4831F6                  xor rsi, rsi
+   536 000005D5 4831D2                  xor rdx, rdx
+   537 000005D8 BE00000000              mov rsi, 0
+   538                                  
+   539 000005DD B801000000              mov rax, 1
+   540 000005E2 BF01000000              mov rdi, 1
+   541 000005E7 4C89D6                  mov rsi, r10
+   542 000005EA BA63000000              mov rdx, 99
+   543 000005EF 0F05                    syscall
+   544                                  
+   545 000005F1 4831C0                  xor rax, rax
+   546 000005F4 4831FF                  xor rdi, rdi
+   547 000005F7 4831F6                  xor rsi, rsi
+   548 000005FA 4831D2                  xor rdx, rdx
+   549 000005FD BE00000000              mov rsi, 0
+   550                                  
+   551 00000602 B801000000              mov rax, 1
+   552 00000607 BF01000000              mov rdi, 1
+   553 0000060C 48BE-                   mov rsi, editanswer
+   553 0000060E [2900000000000000] 
+   554 00000616 BA0A000000              mov rdx, yesedit
+   555 0000061B 0F05                    syscall
+   556                                  
+   557 0000061D 4831C0                  xor rax, rax
+   558 00000620 4831FF                  xor rdi, rdi
+   559 00000623 4831F6                  xor rsi, rsi
+   560 00000626 4831D2                  xor rdx, rdx
+   561 00000629 BE00000000              mov rsi, 0
+   562                                  
+   563 0000062E B801000000              mov rax, 1
+   564 00000633 BF01000000              mov rdi, 1
+   565 00000638 48BE-                   mov rsi, reversedString
+   565 0000063A [0600000000000000] 
+   566 00000642 48BA-                   mov rdx, enteredStringLength
+   566 00000644 [0000000000000000] 
+   567 0000064C 48FFCA                  dec rdx
+   568 0000064F 0F05                    syscall
+   569                                  
+   570                                  copyString:
+   571                                      byteCopyLoop:
+   572 00000651 8A06                        mov al, [rsi]
+   573 00000653 8807                        mov [rdi], al      
+   574 00000655 48FFC6                      inc rsi
+   575 00000658 48FFC7                      inc rdi
+   576 0000065B 84C0                        test al, al        
+   577 0000065D 75F2                        jnz byteCopyLoop
+   578 0000065F C3                          ret
+   579                                  
+   580                                  strlen:
+   581                                      ; rsi: address of the string
+   582 00000660 4831C0                      xor rax, rax
+   583                                  
+   584                                      loopLabel:
+   585 00000663 803E00                          cmp byte [rsi], 0       
+   586 00000666 7408                            je doneLabel             
+   587 00000668 48FFC0                          inc rax               
+   588 0000066B 48FFC6                          inc rsi     
+   589 0000066E EBF3                            jmp loopLabel
+   590                                  
+   591                                      doneLabel:
+   592 00000670 C3                              ret
+   593                                  exit:
+   594 00000671 48BF-                   mov rdi, array_str
+   594 00000673 [6A00000000000000] 
+   595 0000067B E8(00000000)            call freeArray
+   596 00000680 B83C000000              mov rax, 60
+   597 00000685 4831FF                  xor rdi, rdi
+   598 00000688 0F05                    syscall
