@@ -1,0 +1,10 @@
+Instructions:
+1. Download this file from Blackboard
+2. Use FileZilla, WinSCP, SFTP, or another Secure FTP
+   program to transfer this file to your home folder on
+   the GL server.
+3. Use the submit system to submit this file to cs331_ym, assign0.
+
+Warning: Do not copy and paste the contents of this file into a new
+         file on the GL server. You must use SFTP to transfer the
+         file.
