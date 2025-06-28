@@ -1,0 +1,92 @@
+Loans
+
+Project Goal:
+Banks and other lending organizations have data about people who borrow money and then default on their loans. We are going to try and organize that data in a MySQL database so we can do an analysis in R.
+
+Data Set Description:
+The data set used for this project is from Lending Club and the file contains loan data for loans issued through the 2007-2015 for more than 89,000 records.
+
+The data is being provided in as an SQL file. Import it into your MySQL database. It will have one database named proj3 and one table named lending.
+
+The data has the following fields:
+- LoanID - unique identifier of a loan,
+- Loan_default - If the loan is in default (they haven't paid in 90 days),
+- Loan_amount - The amount of the loan,
+- Adjusted_annual_inc - The borrower's annual income after adjusted for taxes, debt payments, and other expenses,
+- Pct_loan_income - Gross income (total household income before you deduct taxes, debt payments and other expenses) divided by the loan amount divided by 100,
+- DTI - Your debt-to-income ratio is all your monthly debt payments divided by your gross monthly income. This number is one of the ways that lenders measure your ability to manage the monthly payments to repay the money you plan to borrow,
+- Residence_property - Own or Rent,
+- Months_since_first_credit - Months since credit was established,
+- Inq_last_6mths - How many requests made by creditors for this borrower,
+- Open_acc - Number of open credit accounts (credit card or payments),
+- Bc_util - Ratio of total current balance to high credit/credit limit for all bankcard accounts,
+- num_accts_ever_120_pd - Number of accounts over 120 or more days past due, and
+- pub_rec_bankruptcies - Number of public record bankruptcies for the borrower.
+
+
+Requirements:
+
+1. Download the data set: The data set is provided in Blackboard and is named "proj3.sql" Load the dataset into MySQL.
+
+2. Data Exploration: Access the database in R. The documentation is here: https://cran.r-project.org/web/packages/RMySQL/RMySQL.pdf. Here is tutorial as well:
+https://www.slideshare.net/Rsquaredln/rmysql-tutorial-for-beginners
+https://nycdatascience.com/blog/data-engineering/guide-to-use-rmysql-for-mysql-database-interaction-in-r/
+
+3. Data Modelling: Write queries to import the data into R. Additionally, write queries (in R) for a descriptive statistical analysis for at least three of the fields. The queries should run in R but display the data from the database. Double check your queries by doing a descriptive statistical analysis in R.
+
+4. Machine Learning - Build a multiple regression and Naïve Bayes model with the data. You can choose the relevant fields in include in your analysis.
+
+When you are finished, summarize your findings in a simple one-page report describing information that you have gleaned from the data. Include whatever analysis you think is important and how you drew your conclusions.
+
+Zip your proj3.R and your report together and submit them in Blackboard by the due date.
+
+
+---
+# MySQL Command-Line Guide & Lessons Learned
+
+This guide covers how to work with MySQL and `.sql` data files from the command line, based on the steps taken in this project.
+
+## 1. Importing a .sql File into XAMPP MySQL
+
+Connecting to MySQL from the command line with XAMPP on a Mac requires a specific command because of how XAMPP is set up.
+
+**Initial Problem:** We first got a `Can't connect to local MySQL server` error. This happens because the `mysql` command doesn't know where to find the running database.
+
+**Solution:** You have to explicitly tell the command where the MySQL "socket" file is. A socket is a special file that allows programs to communicate with each other.
+
+The final, correct command to import a `.sql` file that *also creates its own database* is:
+`mysql -u root --socket=/Applications/XAMPP/xamppfiles/var/mysql/mysql.sock < proj3.sql`
+
+- `mysql`: The program we are running.
+- `-u root`: Specifies the user, which is `root` for XAMPP's default setup.
+- `--socket=...`: Tells `mysql` where to find the database connection file.
+- `< proj3.sql`: This is the crucial part. It "pipes" the entire content of the `proj3.sql` file into the `mysql` program, executing all the commands inside it.
+
+## 2. Handling the "Unknown Database" Error
+
+**Problem:** We encountered an `Unknown database 'proj3'` error. This happened because our initial command `... proj3 < proj3.sql` told `mysql` to connect to the `proj3` database *before* running the script. But at that point, the `proj3` database hadn't been created yet.
+
+**Solution:** The `proj3.sql` file itself contains the `CREATE DATABASE proj3;` command. By removing the database name `proj3` from our command-line instruction, we allow the script to run first. It connects to the MySQL server in general, runs the `CREATE DATABASE` command from the file, and then proceeds to load the data into it.
+
+## 3. Managing Multiple Databases/Datasets
+
+Here are answers to your questions about working with new datasets.
+
+**Can multiple databases run at the same time?**
+Yes. A MySQL server can manage many different databases at once. You can have `proj3`, `proj4`, `test_data`, etc., all running on the same server. They are completely separate from each other.
+
+**How do I work with a new dataset?**
+If you get another dataset, say in a file called `new_data.sql`, you would import it the same way:
+`mysql -u root --socket=/Applications/XAMPP/xamppfiles/var/mysql/mysql.sock < new_data.sql`
+
+This would create a new database (assuming the `.sql` file is written to do so) without affecting `proj3`.
+
+**Do I have to delete the current database?**
+No, not unless you want to. The databases are separate. If you want to start over with the `proj3` project, you would first need to "drop" (delete) the existing database. You can do this by running an SQL command:
+`mysql -u root --socket=/Applications/XAMPP/xamppfiles/var/mysql/mysql.sock -e "DROP DATABASE proj3;"`
+After doing that, you could re-run the import command to get a fresh copy.
+
+**How do I select which database to work with?**
+When you write SQL queries (like in `analysis.sql`), the first command should always be `USE database_name;`. This tells the MySQL server which database all the following commands should apply to.
+
+For example, our `analysis.sql` file starts with `USE proj3;`. If you were writing queries for a different database called `new_data`, your file would start with `USE new_data;`. This is how you select the active database for your queries.
