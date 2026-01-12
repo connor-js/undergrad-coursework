@@ -1,0 +1,10 @@
+Student # 1: average score = 90.00
+Student # 2: average score = 90.00
+Student # 3: average score = 91.00
+Student # 4: average score = 79.50
+Student # 5: average score = 73.00
+Student # 6: average score = 94.50
+Student # 7: average score = 62.50
+Student # 8: average score = 54.50
+Student # 9: average score = 89.00
+Student # 10: average score = 71.50
