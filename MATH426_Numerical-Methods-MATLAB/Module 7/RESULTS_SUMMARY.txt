@@ -1,0 +1,127 @@
+MATH 426 - Assignment 7: Questions 1 and 3 Results Summary
+==============================================================
+
+QUESTION 1: LOGICAL SUBSCRIPTING
+---------------------------------
+
+Part (a): Piecewise Function of One Variable
+Files Created:
+  - f_1a.m: Function implementing the piecewise function f(x)
+  - Q1a.m: Script to evaluate and plot the function
+  - q1a-output.png: Plot output
+
+Implementation:
+The piecewise function was implemented using logical subscripting:
+  f(x) = 2x           if x ≤ 0.5
+       = -2(x-1)      if 0.5 < x ≤ 1
+       = ln(x)        if x > 1
+
+Results:
+The plot shows the correct behavior:
+- Linear growth from 0 to 0.5 (slope = 2)
+- Linear decrease from 0.5 to 1 (reaching 0 at x=1)
+- Logarithmic growth for x > 1
+- Function is continuous at transition points
+
+
+Part (b): Piecewise Function of Two Variables
+Files Created:
+  - f_1b.m: Function implementing the piecewise function f(x,y)
+  - Q1b.m: Script to evaluate and plot the function
+  - q1b-output.png: 3D mesh plot output
+
+Implementation:
+The piecewise function was implemented using logical subscripting with compound conditions:
+  f(x,y) = xy         if x < 1 and y < 1
+         = -y(x-2)    if x ≥ 1 and y < 1
+         = (x-2)(y-2) if x ≥ 1 and y ≥ 1
+         = -x(y-2)    if x < 1 and y ≥ 1
+
+Results:
+The 3D mesh plot shows a tent-like surface on the domain [0,2] × [0,2] with:
+- Four distinct regions corresponding to the four conditions
+- Peak value around (1,1) where the regions meet
+- Smooth transitions between regions
+- Colorbar shows function values ranging from 0 to approximately 1
+
+
+QUESTION 3: SPARSE MATRICES
+----------------------------
+
+Files Created:
+  - sparsePoissonSolve.m: Function solving Ax=b with sparse storage
+  - fullPoissonSolve.m: Function solving Bx=b with full storage
+  - Q3c.m: Script comparing performance of sparse vs full storage
+  - q3-output.png: Performance comparison plot
+
+Implementation:
+Both functions solve the Poisson equation using the 5-point stencil discretization.
+The gallery('poisson', n) command creates an n²×n² matrix representing the 
+discretized Laplacian operator on an n×n mesh.
+
+Performance Study Results:
+Matrix dimensions tested: 10²×10² (100×100) to 100²×100² (10000×10000)
+
+Key Findings:
+1. For n=100 (10,000×10,000 matrix):
+   - Sparse storage: 0.0109 seconds
+   - Full storage:   2.4474 seconds
+   - Speedup factor: 224.49×
+
+2. Performance Scaling:
+   - Sparse storage: Time remains nearly constant (~0.01 seconds) across all n
+   - Full storage: Time grows dramatically (exponentially) with n
+   - At n=100, full storage is over 200× slower than sparse storage
+
+3. Memory Efficiency:
+   The Poisson matrix from the 5-point stencil is highly sparse with only 
+   about 5 nonzero entries per row. For an n²×n² matrix:
+   - Sparse storage: O(n²) memory
+   - Full storage: O(n⁴) memory
+   
+   This explains the dramatic performance difference.
+
+Interpretation:
+The results demonstrate the critical importance of using sparse matrix storage
+for problems like the Poisson equation. The 5-point stencil produces a matrix
+that is approximately 99.95% zeros for large n, making full storage extremely
+inefficient. The sparse storage takes advantage of the matrix structure,
+storing only nonzero elements and their indices, resulting in:
+- Dramatically reduced memory usage
+- Faster linear system solutions
+- Ability to solve much larger problems
+
+Conclusion:
+For sparse systems like the discretized Poisson equation, using sparse matrix
+storage is essential for computational efficiency. The performance advantage
+grows significantly with problem size, making sparse storage the only practical
+approach for large-scale problems.
+
+
+CODE STYLE NOTES
+-----------------
+All code follows the style established in Q2.m:
+- Descriptive variable names (e.g., dimensionSize, conditionOne)
+- Detailed comments explaining each step
+- Clear section headers for different parts
+- Consistent formatting and indentation
+- Use of MATLAB best practices (vectorization, preallocation, logical indexing)
+
+
+FILES ORGANIZATION
+------------------
+Question 1a:
+  - f_1a.m (function definition)
+  - Q1a.m (plotting script)
+  - q1a-output.png (result)
+
+Question 1b:
+  - f_1b.m (function definition)
+  - Q1b.m (plotting script)
+  - q1b-output.png (result)
+
+Question 3:
+  - sparsePoissonSolve.m (sparse solver function)
+  - fullPoissonSolve.m (full solver function)
+  - Q3c.m (performance comparison script)
+  - q3-output.png (result)
