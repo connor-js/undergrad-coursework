@@ -1,0 +1,98 @@
+{% extends "layout.html" %}
+
+{% block title %}Admin Divisions{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div>
+        <p class="eyebrow">Admin Setup</p>
+        <h1>Company Divisions</h1>
+        <p class="hero-copy">Keep the high-level company structure clear and easy to manage.</p>
+    </div>
+</section>
+
+<nav class="quick-actions">
+    <a class="button-secondary" href="/admin/users">Staff</a>
+    <a class="button-primary" href="/admin/divisions">Divisions</a>
+    <a class="button-secondary" href="/admin/departments">Departments</a>
+</nav>
+
+<section class="search-card" data-section="admin-division-search">
+    <div class="section-head">
+        <div>
+            <h2>Find divisions</h2>
+            <p class="helper-text">Search by division name.</p>
+        </div>
+    </div>
+    <form class="toolbar-form">
+        <label>Search divisions live
+            <input id="division-search-input" type="text" value="{{ q }}" data-live-page-search="#division-results" data-query-param="q" placeholder="Division name or ID">
+        </label>
+        <button type="button" data-clear-search="#division-search-input">Clear Search</button>
+    </form>
+</section>
+
+<section class="results-card" id="division-results" data-section="admin-division-results">
+    <div class="section-head">
+        <div>
+            <h2>Division results</h2>
+            <p class="result-summary">Showing {{ divisions_shown_count|default(divisions|length) }} divisions{% if divisions_has_more %}. Search first, or show more divisions if needed.{% endif %}</p>
+        </div>
+    </div>
+    <div class="results-grid" id="division-results-grid">
+        {% for division in divisions %}
+        <article class="record-card" data-filter-text="{{ division.division_id }} {{ division.name }}">
+            <div class="record-top">
+                <div>
+                    <h3 class="record-title">{{ division.name }}</h3>
+                    <p class="record-meta">Division ID {{ division.division_id }}</p>
+                </div>
+                <span class="status-pill">Division</span>
+            </div>
+            <details>
+                <summary>Rename Division</summary>
+                <form class="inline-edit" method="POST" action="/admin/divisions">
+                    <input type="hidden" name="action" value="update">
+                    <input type="hidden" name="division_id" value="{{ division.division_id }}">
+                    <label>Name
+                        <input type="text" name="name" value="{{ division.name }}" required>
+                    </label>
+                    <input type="submit" value="Save Division Name">
+                </form>
+                <form class="danger-form inline-edit" method="POST" action="/admin/divisions" onsubmit="return confirm('Remove division {{ division.name }}?')">
+                    <input type="hidden" name="action" value="remove">
+                    <input type="hidden" name="division_id" value="{{ division.division_id }}">
+                    <input type="submit" value="Remove Division">
+                </form>
+            </details>
+        </article>
+        {% else %}
+        <div class="empty-state">No divisions found.</div>
+        {% endfor %}
+    </div>
+    {% if divisions_has_more %}
+    <div class="load-more" data-next-limit="{{ divisions_limit + 20 }}">
+        <a href="{{ divisions_next_url }}">Show more divisions</a>
+    </div>
+    {% endif %}
+</section>
+
+<section class="task-card" data-section="admin-division-create">
+    <div class="section-head">
+        <div>
+            <h2>Add division</h2>
+            <p class="helper-text">Create a top-level business area for departments.</p>
+        </div>
+    </div>
+    <details>
+        <summary>Open division form</summary>
+    <form class="record-form" method="POST" action="/admin/divisions">
+        <input type="hidden" name="action" value="create">
+        <label>Division name
+            <input type="text" name="name" placeholder="Division name" required>
+        </label>
+        <input type="submit" value="Add Division">
+    </form>
+    </details>
+</section>
+{% endblock %}

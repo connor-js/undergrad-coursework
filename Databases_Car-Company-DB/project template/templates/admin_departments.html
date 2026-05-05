@@ -1,0 +1,109 @@
+{% extends "layout.html" %}
+
+{% block title %}Admin Departments{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div>
+        <p class="eyebrow">Admin Setup</p>
+        <h1>Departments</h1>
+        <p class="hero-copy">Manage departments, connect them to divisions, and control whether they are active.</p>
+    </div>
+</section>
+
+<nav class="quick-actions">
+    <a class="button-secondary" href="/admin/users">Staff</a>
+    <a class="button-secondary" href="/admin/divisions">Divisions</a>
+    <a class="button-primary" href="/admin/departments">Departments</a>
+</nav>
+
+<section class="search-card" data-section="admin-department-search">
+    <div class="section-head">
+        <div>
+            <h2>Find departments</h2>
+            <p class="helper-text">Search by department or division.</p>
+        </div>
+    </div>
+    <form class="toolbar-form">
+        <label>Search departments live
+            <input id="department-search-input" type="text" value="{{ q }}" data-live-page-search="#department-results" data-query-param="q" placeholder="Department, division, ID, active, or inactive">
+        </label>
+        <button type="button" data-clear-search="#department-search-input">Clear Search</button>
+    </form>
+</section>
+
+<section class="results-card" id="department-results" data-section="admin-department-results">
+    <div class="section-head">
+        <div>
+            <h2>Department results</h2>
+            <p class="result-summary">Showing {{ departments_shown_count|default(departments|length) }} departments{% if departments_has_more %}. Search first, or show more departments if needed.{% endif %}</p>
+        </div>
+    </div>
+    <div class="results-grid" id="department-results-grid">
+        {% for department in departments %}
+        <article class="record-card" data-filter-text="{{ department.department_id }} {{ department.division_id }} {{ department.name }} {{ department.division }} {% if department.active %}active enabled{% else %}inactive disabled{% endif %}">
+            <div class="record-top">
+                <div>
+                    <h3 class="record-title">{{ department.name }}</h3>
+                    <p class="record-meta">Department ID {{ department.department_id }}</p>
+                </div>
+                <span class="status-pill {% if department.active %}status-active{% else %}status-inactive{% endif %}">{% if department.active %}Active{% else %}Inactive{% endif %}</span>
+            </div>
+            <div class="detail"><span>Division</span><span>{{ department.division }}</span></div>
+            <details>
+                <summary>Edit Department</summary>
+                <form class="inline-edit" method="POST" action="/admin/departments">
+                    <input type="hidden" name="action" value="update">
+                    <input type="hidden" name="department_id" value="{{ department.department_id }}">
+                    <div class="field-grid">
+                        <label>Name
+                            <input type="text" name="name" value="{{ department.name }}" required>
+                        </label>
+                        <label>Division
+                            <select name="division_id">
+                                {% for division in divisions %}<option value="{{ division.division_id }}" {% if division.division_id == department.division_id %}selected{% endif %}>{{ division.name }}</option>{% endfor %}
+                            </select>
+                        </label>
+                        <label class="checkbox-row full"><input type="checkbox" name="active" {% if department.active %}checked{% endif %}> Department is active</label>
+                    </div>
+                    <input type="submit" value="Save Department Changes">
+                </form>
+            </details>
+        </article>
+        {% else %}
+        <div class="empty-state">No departments found.</div>
+        {% endfor %}
+    </div>
+    {% if departments_has_more %}
+    <div class="load-more" data-next-limit="{{ departments_limit + 20 }}">
+        <a href="{{ departments_next_url }}">Show more departments</a>
+    </div>
+    {% endif %}
+</section>
+
+<section class="task-card" data-section="admin-department-create">
+    <div class="section-head">
+        <div>
+            <h2>Add department</h2>
+            <p class="helper-text">Create a department inside an existing division.</p>
+        </div>
+    </div>
+    <details>
+        <summary>Open department form</summary>
+    <form class="record-form" method="POST" action="/admin/departments">
+        <input type="hidden" name="action" value="create">
+        <div class="field-grid">
+            <label>Department name
+                <input type="text" name="name" placeholder="Dealers New Car Sales" required>
+            </label>
+            <label>Division
+                <select name="division_id" required>
+                    {% for division in divisions %}<option value="{{ division.division_id }}">{{ division.name }}</option>{% endfor %}
+                </select>
+            </label>
+        </div>
+        <input type="submit" value="Add Department">
+    </form>
+    </details>
+</section>
+{% endblock %}

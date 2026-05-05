@@ -1,0 +1,81 @@
+{% extends "layout.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div>
+        <p class="eyebrow">Dashboard</p>
+        <h1>What do you need to do?</h1>
+        <p class="hero-copy">Pick the task that matches your work. The app will keep the database details in the background.</p>
+    </div>
+    <div class="record-card" style="min-width: 240px;">
+        <div class="detail">
+            <span>Signed in as</span>
+            <span>{{ session.get('username') }}</span>
+        </div>
+        <span class="role-pill">{{ session.get('role_name') }}</span>
+        <p class="record-meta">User ID {{ user_id }}</p>
+    </div>
+</section>
+
+<section class="action-grid">
+    <a class="action-tile" href="/customers">
+        <span class="status-pill">People</span>
+        <h2>Find Customer</h2>
+        <p class="helper-text">Look up contact details, add a customer, and review their activity.</p>
+    </a>
+
+    <a class="action-tile" href="/vehicles">
+        <span class="status-pill status-available">Inventory</span>
+        <h2>Check Inventory</h2>
+        <p class="helper-text">Search vehicles, see availability, and manage vehicle records.</p>
+    </a>
+
+    {% if session.get('role_name') in ['Sales Staff', 'Administrator'] %}
+    <a class="action-tile" href="/sales">
+        <span class="status-pill status-success">Sales</span>
+        <h2>Record Sale</h2>
+        <p class="helper-text">Choose a customer, sell an available vehicle, and record payment details.</p>
+    </a>
+    {% endif %}
+
+    {% if session.get('role_name') in ['Service Staff', 'Administrator'] %}
+    <a class="action-tile" href="/services">
+        <span class="status-pill status-warning">Service</span>
+        <h2>Record Service</h2>
+        <p class="helper-text">Log repair work, parts used, technician, cost, and service history.</p>
+    </a>
+    {% endif %}
+
+    {% if session.get('role_name') in ['Finance Staff', 'Administrator'] %}
+    <a class="action-tile" href="/loans">
+        <span class="status-pill">Finance</span>
+        <h2>Manage Loans</h2>
+        <p class="helper-text">Create loans, update approvals, record payments, and check balances.</p>
+    </a>
+    {% endif %}
+
+    {% if session.get('role_name') in ['Accountant', 'Administrator'] %}
+    <a class="action-tile" href="/accounting">
+        <span class="status-pill">Money</span>
+        <h2>Accounting</h2>
+        <p class="helper-text">Add manual ledger entries and review money records by department.</p>
+    </a>
+    {% endif %}
+
+    <a class="action-tile" href="/reports">
+        <span class="status-pill">Reports</span>
+        <h2>View Reports</h2>
+        <p class="helper-text">See clean summaries for sales, service, loans, and accounting.</p>
+    </a>
+
+    {% if session.get('role_name') == 'Administrator' %}
+    <a class="action-tile" href="/admin/users">
+        <span class="status-pill status-danger">Admin</span>
+        <h2>Admin Setup</h2>
+        <p class="helper-text">Manage staff accounts, divisions, departments, roles, and active status.</p>
+    </a>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends "layout.html" %}
+
+{% block title %}Accounting{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div>
+        <p class="eyebrow">Money</p>
+        <h1>Accounting</h1>
+        <p class="hero-copy">Add manual entries and review money records by type, date, and department.</p>
+    </div>
+</section>
+
+<section class="action-grid">
+    <a class="action-tile" href="#accounting-search" data-focus-target="#accounting-search-input">
+        <span class="status-pill">Find</span>
+        <h2>Find Ledger Entries</h2>
+        <p class="helper-text">Search by type, department, amount, date, or transaction ID.</p>
+    </a>
+    <a class="action-tile" href="#accounting-create" data-open-target="#accounting-create">
+        <span class="status-pill status-success">Add</span>
+        <h2>Add Manual Entry</h2>
+        <p class="helper-text">Open the form for expenses or other manual records.</p>
+    </a>
+</section>
+
+<section class="search-card" id="accounting-search" data-section="accounting-search">
+    <div class="section-head">
+        <div>
+            <h2>Find ledger entries</h2>
+            <p class="helper-text">Search by transaction ID, type, amount, date, or department.</p>
+        </div>
+    </div>
+    <form class="toolbar-form">
+        <label>Search accounting live
+            <input id="accounting-search-input" type="text" value="{{ q }}" data-live-page-search="#accounting-results" data-query-param="q" placeholder="Type, department, amount, date, or ID">
+        </label>
+        <button type="button" data-clear-search="#accounting-search-input">Clear Search</button>
+    </form>
+</section>
+
+<section class="results-card" id="accounting-results" data-section="accounting-results">
+    <div class="section-head">
+        <div>
+            <h2>Ledger</h2>
+            <p class="result-summary">Showing {{ accounting_shown_count|default(rows|length) }} accounting records{% if accounting_has_more %}. Show more only when you need a wider working set.{% endif %}</p>
+        </div>
+    </div>
+    <div class="results-grid" id="accounting-results-grid">
+        {% for row in rows %}
+        <article class="record-card" data-filter-text="{{ row.type }} {{ row.department }} {{ row.amount }} {{ row.transaction_date }}">
+            <div class="record-top">
+                <div>
+                    <h3 class="record-title">{{ row.amount }}</h3>
+                    <p class="record-meta">Transaction ID {{ row.transaction_id }} · {{ row.transaction_date }}</p>
+                </div>
+                <span class="status-pill {% if row.type in ['Sales', 'Service', 'Loan'] %}status-success{% elif row.type == 'Expense' %}status-danger{% endif %}">{{ row.type }}</span>
+            </div>
+            <div class="detail-grid">
+                <div class="detail"><span>Department</span><span>{{ row.department or 'No department' }}</span></div>
+                <div class="detail"><span>Date</span><span>{{ row.transaction_date }}</span></div>
+            </div>
+        </article>
+        {% else %}
+        <div class="empty-state">No accounting rows found. Try a type or department.</div>
+        {% endfor %}
+    </div>
+    {% if accounting_has_more %}
+    <div class="load-more" data-next-limit="{{ accounting_limit + 20 }}">
+        <a href="{{ accounting_next_url }}">Show more ledger entries</a>
+    </div>
+    {% endif %}
+</section>
+
+<section class="task-card" id="accounting-create" data-section="accounting-create">
+    <div class="section-head">
+        <div>
+            <h2>Add manual entry</h2>
+            <p class="helper-text">Sales, service, and loan entries are created automatically. Use this for expenses or other manual records.</p>
+        </div>
+    </div>
+    <details>
+        <summary>Open accounting entry form</summary>
+    <form class="record-form" method="POST" action="/accounting">
+        <div class="field-grid">
+            <label>Transaction type
+                <select name="type" required>
+                    <option value="Expense">Expense</option>
+                    <option value="Other">Other</option>
+                </select>
+            </label>
+            <label>Amount
+                <input type="text" inputmode="decimal" name="amount" placeholder="1500.00" required>
+            </label>
+            <label>Date
+                <input type="date" name="transaction_date" required>
+            </label>
+            <label>Department
+                <select name="department_id" required>
+                    {% for department in departments %}<option value="{{ department.department_id }}">{{ department.name }}</option>{% endfor %}
+                </select>
+            </label>
+        </div>
+        <input type="submit" value="Add Accounting Entry">
+    </form>
+    </details>
+</section>
+{% endblock %}

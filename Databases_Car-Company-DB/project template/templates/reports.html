@@ -1,0 +1,268 @@
+{% extends "layout.html" %}
+
+{% block title %}Reports{% endblock %}
+
+{% block styles %}
+    .report-panel {
+        display: grid;
+        gap: 18px;
+    }
+
+    .report-list {
+        display: grid;
+        gap: 10px;
+    }
+
+    .report-row {
+        display: grid;
+        grid-template-columns: minmax(180px, 1.4fr) repeat(2, minmax(90px, 0.6fr));
+        gap: 12px;
+        align-items: center;
+        padding: 12px 14px;
+        background: rgba(255, 255, 255, 0.035);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+    }
+
+    .report-row strong {
+        color: #fff;
+    }
+
+    .report-row span {
+        color: var(--soft);
+        font-weight: 700;
+    }
+
+    .report-row .muted {
+        color: var(--muted);
+        font-size: 0.86rem;
+        font-weight: 750;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    @media (max-width: 760px) {
+        .report-row { grid-template-columns: 1fr; }
+    }
+{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div>
+        <p class="eyebrow">Reports</p>
+        <h1>Business Snapshot</h1>
+        <p class="hero-copy">Start with the big numbers. Open only the report you need when you want the breakdown.</p>
+    </div>
+</section>
+
+<section class="action-grid">
+    {% if session.get('role_name') in ['Sales Staff', 'Administrator'] %}
+    {% for row in data.sales_totals %}
+    <a class="action-tile" href="#reports-sales" data-open-target="#reports-sales">
+        <span class="status-pill status-success">Sales</span>
+        <h2>{{ row.revenue }}</h2>
+        <p class="helper-text">{{ row.vehicles_sold }} vehicles sold. Open for department and month breakdowns.</p>
+    </a>
+    {% endfor %}
+    {% endif %}
+
+    {% if session.get('role_name') in ['Service Staff', 'Administrator'] %}
+    {% for row in data.service_totals %}
+    <a class="action-tile" href="#reports-service" data-open-target="#reports-service">
+        <span class="status-pill status-warning">Service</span>
+        <h2>{{ row.service_revenue }}</h2>
+        <p class="helper-text">{{ row.service_count }} service records. Open for common service types.</p>
+    </a>
+    {% endfor %}
+    {% endif %}
+
+    {% if session.get('role_name') in ['Finance Staff', 'Administrator'] %}
+    <a class="action-tile" href="#reports-loans" data-open-target="#reports-loans">
+        <span class="status-pill">Loans</span>
+        <h2>Loan Status</h2>
+        <p class="helper-text">Open to see approvals, pending loans, rejections, and outstanding balances.</p>
+    </a>
+    {% endif %}
+
+    {% if session.get('role_name') in ['Accountant', 'Administrator'] %}
+    <a class="action-tile" href="#reports-accounting" data-open-target="#reports-accounting">
+        <span class="status-pill">Accounting</span>
+        <h2>Money Totals</h2>
+        <p class="helper-text">Open to see totals by transaction type and department.</p>
+    </a>
+    {% endif %}
+</section>
+
+{% if session.get('role_name') in ['Sales Staff', 'Administrator'] %}
+<section class="task-card report-panel" id="reports-sales" data-section="reports-sales">
+    <div class="section-head">
+        <div>
+            <h2>Sales report</h2>
+            <p class="helper-text">Revenue and vehicles sold, then the breakdown by team and month.</p>
+        </div>
+    </div>
+    <details>
+        <summary>Open sales report</summary>
+    <div class="metric-grid">
+        {% for row in data.sales_totals %}
+        <article class="metric-card">
+            <span class="status-pill status-success">Total Revenue</span>
+            <h3 class="record-title">{{ row.revenue }}</h3>
+            <p class="record-meta">Across {{ row.vehicles_sold }} sold vehicles</p>
+        </article>
+        <article class="metric-card">
+            <span class="status-pill">Vehicles Sold</span>
+            <h3 class="record-title">{{ row.vehicles_sold }}</h3>
+            <p class="record-meta">Total sales count</p>
+        </article>
+        {% endfor %}
+    </div>
+    <h3>Department performance</h3>
+    <div class="report-list">
+        {% for row in data.sales_by_department %}
+        <div class="report-row">
+            <strong>{{ row.department }}</strong>
+            <span>{{ row.vehicles_sold }} sold</span>
+            <span>{{ row.revenue }}</span>
+        </div>
+        {% else %}
+        <div class="empty-state">No sales department data.</div>
+        {% endfor %}
+    </div>
+    <h3>Monthly trend</h3>
+    <div class="report-list">
+        {% for row in data.sales_by_month %}
+        <div class="report-row">
+            <strong>{{ row.sale_month }}</strong>
+            <span>{{ row.vehicles_sold }} sold</span>
+            <span>{{ row.revenue }}</span>
+        </div>
+        {% else %}
+        <div class="empty-state">No monthly sales data.</div>
+        {% endfor %}
+    </div>
+    </details>
+</section>
+{% endif %}
+
+{% if session.get('role_name') in ['Service Staff', 'Administrator'] %}
+<section class="task-card report-panel" id="reports-service" data-section="reports-service">
+    <div class="section-head">
+        <div>
+            <h2>Service report</h2>
+            <p class="helper-text">Service volume, service revenue, and the most common work types.</p>
+        </div>
+    </div>
+    <details>
+        <summary>Open service report</summary>
+    <div class="metric-grid">
+        {% for row in data.service_totals %}
+        <article class="metric-card">
+            <span class="status-pill status-warning">Service Revenue</span>
+            <h3 class="record-title">{{ row.service_revenue }}</h3>
+            <p class="record-meta">From {{ row.service_count }} service records</p>
+        </article>
+        <article class="metric-card">
+            <span class="status-pill">Completed</span>
+            <h3 class="record-title">{{ row.service_count }}</h3>
+            <p class="record-meta">Services completed</p>
+        </article>
+        {% endfor %}
+    </div>
+    <h3>Most common service types</h3>
+    <div class="report-list">
+        {% for row in data.service_types %}
+        <div class="report-row">
+            <strong>{{ row.service_type }}</strong>
+            <span>{{ row.count }} records</span>
+            <span class="muted">service type</span>
+        </div>
+        {% else %}
+        <div class="empty-state">No service type data.</div>
+        {% endfor %}
+    </div>
+    </details>
+</section>
+{% endif %}
+
+{% if session.get('role_name') in ['Finance Staff', 'Administrator'] %}
+<section class="task-card report-panel" id="reports-loans" data-section="reports-loans">
+    <div class="section-head">
+        <div>
+            <h2>Loan report</h2>
+            <p class="helper-text">Loan status at a glance, then outstanding balances by customer.</p>
+        </div>
+    </div>
+    <details>
+        <summary>Open loan report</summary>
+    <div class="metric-grid">
+        {% for row in data.loan_statuses %}
+        <article class="metric-card">
+            <span class="status-pill {% if row.approval_status == 'Approved' %}status-approved{% elif row.approval_status == 'Pending' %}status-pending{% elif row.approval_status == 'Rejected' %}status-rejected{% endif %}">{{ row.approval_status }}</span>
+            <h3 class="record-title">{{ row.count }}</h3>
+            <p class="record-meta">Loans</p>
+        </article>
+        {% else %}
+        <div class="empty-state">No loan status data.</div>
+        {% endfor %}
+    </div>
+    <h3>Outstanding balances</h3>
+    <p class="result-summary">Showing {{ loan_balances_shown_count|default(data.loan_balances|length) }} loan balances{% if loan_balances_has_more %}. Show more only when needed.{% endif %}</p>
+    <div class="report-list">
+        {% for row in data.loan_balances %}
+        <div class="report-row">
+            <strong>{{ row.customer }}</strong>
+            <span>Loan {{ row.loan_id }}</span>
+            <span>{{ row.outstanding_balance }}</span>
+        </div>
+        {% else %}
+        <div class="empty-state">No loan balances found.</div>
+        {% endfor %}
+    </div>
+    {% if loan_balances_has_more %}
+    <div class="load-more" data-next-limit="{{ loan_balances_limit + 20 }}">
+        <a href="{{ loan_balances_next_url }}">Show more balances</a>
+    </div>
+    {% endif %}
+    </details>
+</section>
+{% endif %}
+
+{% if session.get('role_name') in ['Accountant', 'Administrator'] %}
+<section class="task-card report-panel" id="reports-accounting" data-section="reports-accounting">
+    <div class="section-head">
+        <div>
+            <h2>Accounting report</h2>
+            <p class="helper-text">Where money is coming from or going, grouped by type and department.</p>
+        </div>
+    </div>
+    <details>
+        <summary>Open accounting report</summary>
+    <h3>By type</h3>
+    <div class="report-list">
+        {% for row in data.accounting_by_type %}
+        <div class="report-row">
+            <strong>{{ row.type }}</strong>
+            <span>{{ row.total }}</span>
+            <span class="muted">transaction type</span>
+        </div>
+        {% else %}
+        <div class="empty-state">No accounting type data.</div>
+        {% endfor %}
+    </div>
+    <h3>By department</h3>
+    <div class="report-list">
+        {% for row in data.accounting_by_department %}
+        <div class="report-row">
+            <strong>{{ row.department or 'No department' }}</strong>
+            <span>{{ row.total }}</span>
+            <span class="muted">department total</span>
+        </div>
+        {% else %}
+        <div class="empty-state">No accounting department data.</div>
+        {% endfor %}
+    </div>
+    </details>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,180 @@
+{% extends "layout.html" %}
+
+{% block title %}Sales{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div>
+        <p class="eyebrow">Sales</p>
+        <h1>Record a Sale</h1>
+        <p class="hero-copy">Choose a customer, choose an available vehicle, then enter payment details.</p>
+    </div>
+</section>
+
+<section class="action-grid">
+    <a class="action-tile" href="#sale-create" data-open-target="#sale-create" data-focus-target="#sale-customer-choice-search">
+        <span class="status-pill status-success">Start</span>
+        <h2>Create Sale</h2>
+        <p class="helper-text">Pick the buyer, vehicle, employee, and payment details.</p>
+    </a>
+    <a class="action-tile" href="#sales-search" data-focus-target="#sales-history-search">
+        <span class="status-pill">History</span>
+        <h2>Find Sale History</h2>
+        <p class="helper-text">Look up past sales by customer, vehicle, employee, date, or department.</p>
+    </a>
+</section>
+
+<section class="task-card" id="sale-create" data-section="sale-create">
+    <div class="section-head">
+        <div>
+            <h2>Create sale</h2>
+            <p class="helper-text">Type in each picker and choose the matching card. Nothing reloads while you search.</p>
+        </div>
+    </div>
+    <details>
+        <summary>Open guided sale form</summary>
+    <form class="record-form" method="POST" action="/sales">
+        <div class="field-grid">
+            <h3 class="full">1. Who is buying?</h3>
+            <div class="choice-picker full" data-choice-picker data-choice-source="/api/choices?type=customers">
+                <label>Search customers
+                    <input id="sale-customer-choice-search" type="text" data-choice-search placeholder="Type any part of the customer's name">
+                </label>
+                <select class="choice-select" name="customer_id" required>
+                    {% for customer in customers %}<option value="{{ customer.customer_id }}">{{ customer.name }}</option>{% endfor %}
+                </select>
+                <div class="choice-grid">
+                    {% for customer in customers %}
+                    <button type="button" class="choice-card" data-choice-value="{{ customer.customer_id }}" data-filter-text="{{ customer.name }} {{ customer.email or '' }} {{ customer.phones or '' }} {{ customer.customer_id }}">
+                        <strong>{{ customer.name }}</strong>
+                        <span>{{ customer.phones or customer.email or 'Customer ID ' ~ customer.customer_id }}</span>
+                    </button>
+                    {% else %}
+                    <div class="empty-state">No customers loaded. Start typing to search customers.</div>
+                    {% endfor %}
+                </div>
+            </div>
+            <h3 class="full">2. What vehicle are they buying?</h3>
+            <div class="choice-picker full" data-choice-picker data-choice-source="/api/choices?type=available_vehicles">
+                <label>Search available vehicles
+                    <input type="text" data-choice-search placeholder="VIN, make, model, or year">
+                </label>
+                <select class="choice-select" name="vehicle_id" required>
+                    {% for vehicle in available_vehicles %}<option value="{{ vehicle.vehicle_id }}">{{ vehicle.vin }} {{ vehicle.year }} {{ vehicle.make }} {{ vehicle.model }}</option>{% endfor %}
+                </select>
+                <div class="choice-grid">
+                    {% for vehicle in available_vehicles %}
+                    <button type="button" class="choice-card" data-choice-value="{{ vehicle.vehicle_id }}" data-filter-text="{{ vehicle.vin }} {{ vehicle.year }} {{ vehicle.make }} {{ vehicle.model }}">
+                        <strong>{{ vehicle.year }} {{ vehicle.make }} {{ vehicle.model }}</strong>
+                        <span>{{ vehicle.vin }}</span>
+                    </button>
+                    {% else %}
+                    <div class="empty-state">No available vehicles loaded. Start typing to search inventory.</div>
+                    {% endfor %}
+                </div>
+            </div>
+            <h3 class="full">3. How are they paying?</h3>
+            <div class="choice-picker full" data-choice-picker data-choice-source="/api/choices?type=sales_employees">
+                <label>Search sales employees
+                    <input type="text" data-choice-search placeholder="Employee name">
+                </label>
+                <select class="choice-select" name="user_id" required>
+                    {% for employee in sales_employees %}<option value="{{ employee.user_id }}">{{ employee.name }}</option>{% endfor %}
+                </select>
+                <div class="choice-grid">
+                    {% for employee in sales_employees %}
+                    <button type="button" class="choice-card" data-choice-value="{{ employee.user_id }}" data-filter-text="{{ employee.name }} sales staff employee {{ employee.user_id }}">
+                        <strong>{{ employee.name }}</strong>
+                        <span>Sales employee · ID {{ employee.user_id }}</span>
+                    </button>
+                    {% else %}
+                    <div class="empty-state">No sales employees loaded.</div>
+                    {% endfor %}
+                </div>
+            </div>
+            <label>Sales department
+                <select name="department_id" required>
+                    {% for department in sales_departments %}<option value="{{ department.department_id }}">{{ department.name }}</option>{% endfor %}
+                </select>
+            </label>
+            <label>Sale price
+                <input type="text" inputmode="decimal" name="sale_price" placeholder="Sale price" required>
+            </label>
+            <label>Sale date
+                <input type="date" name="sale_date" required>
+            </label>
+            <label>Payment method
+                <select name="payment_method" required>
+                    <option value="Cash">Cash</option>
+                    <option value="Credit Card">Credit Card</option>
+                    <option value="Check">Check</option>
+                    <option value="Bank Transfer">Bank Transfer</option>
+                    <option value="Financing">Financing</option>
+                </select>
+            </label>
+            <label class="checkbox-row"><input type="checkbox" name="financing_option"> Financing used for this sale</label>
+        </div>
+        <input type="submit" value="Create Sale">
+    </form>
+    </details>
+</section>
+
+<section class="search-card" id="sales-search" data-section="sales-search">
+    <div class="section-head">
+        <div>
+            <h2>Find sale history</h2>
+            <p class="helper-text">Search by customer, vehicle, VIN, department, or date range.</p>
+        </div>
+    </div>
+    <form class="toolbar-form">
+        <label>Search sales live
+            <input id="sales-history-search" type="text" value="{{ q }}" data-live-page-search="#sales-results" data-query-param="q" placeholder="Customer, model, VIN, employee, or department">
+        </label>
+        <label>From
+            <input type="date" name="start_date" value="{{ start_date }}">
+        </label>
+        <label>To
+            <input type="date" name="end_date" value="{{ end_date }}">
+        </label>
+        <input type="submit" value="Apply Date Filter">
+        <button type="button" data-clear-search="#sales-history-search">Clear Search</button>
+    </form>
+</section>
+
+<section class="results-card" id="sales-results" data-section="sales-results">
+    <div class="section-head">
+        <div>
+            <h2>Sales receipts</h2>
+            <p class="result-summary">Showing {{ sales_shown_count|default(sales|length) }} sale records{% if sales_has_more %}. Show more only when you need a wider working set.{% endif %}</p>
+        </div>
+    </div>
+    <div class="results-grid" id="sales-results-grid">
+        {% for sale in sales %}
+        <article class="record-card" data-filter-text="{{ sale.sale_id }} {{ sale.customer }} {{ sale.vehicle }} {{ sale.vin }} {{ sale.employee }} {{ sale.department }} {{ sale.payment_method }} {{ sale.sale_price }} {{ sale.sale_date }}">
+            <div class="record-top">
+                <div>
+                    <h3 class="record-title">{{ sale.customer }}</h3>
+                    <p class="record-meta">Sale ID {{ sale.sale_id }} · {{ sale.sale_date }}</p>
+                </div>
+                <span class="status-pill {% if sale.financing_option %}status-warning{% else %}status-success{% endif %}">{% if sale.financing_option %}Financed{% else %}Paid{% endif %}</span>
+            </div>
+            <div class="detail-grid">
+                <div class="detail"><span>Vehicle</span><span>{{ sale.vehicle }}</span></div>
+                <div class="detail"><span>VIN</span><span>{{ sale.vin }}</span></div>
+                <div class="detail"><span>Price</span><span>{{ sale.sale_price }}</span></div>
+                <div class="detail"><span>Payment</span><span>{{ sale.payment_method }}</span></div>
+                <div class="detail"><span>Employee</span><span>{{ sale.employee }}</span></div>
+                <div class="detail"><span>Department</span><span>{{ sale.department }}</span></div>
+            </div>
+        </article>
+        {% else %}
+        <div class="empty-state">No sales found. Try a customer, VIN, department, or date range.</div>
+        {% endfor %}
+    </div>
+    {% if sales_has_more %}
+    <div class="load-more" data-next-limit="{{ sales_limit + 20 }}">
+        <a href="{{ sales_next_url }}">Show more matching sales</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

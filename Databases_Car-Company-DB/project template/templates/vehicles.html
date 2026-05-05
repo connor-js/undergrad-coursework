@@ -1,0 +1,170 @@
+{% extends "layout.html" %}
+
+{% block title %}Vehicles{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div>
+        <p class="eyebrow">Inventory</p>
+        <h1>Vehicle Inventory</h1>
+        <p class="hero-copy">Find vehicles, check availability, and manage inventory without digging through raw rows.</p>
+    </div>
+</section>
+
+<section class="action-grid">
+    <a class="action-tile" href="#vehicle-search-section" data-focus-target="#vehicle-search-input">
+        <span class="status-pill">Find</span>
+        <h2>Find Vehicle</h2>
+        <p class="helper-text">Search by VIN, ID, make, model, year, status, or condition.</p>
+    </a>
+    {% if session.get('role_name') in ['Sales Staff', 'Administrator'] %}
+    <a class="action-tile" href="#vehicle-create" data-open-target="#vehicle-create">
+        <span class="status-pill status-success">Add</span>
+        <h2>Add Vehicle</h2>
+        <p class="helper-text">Open the inventory form only when you need it.</p>
+    </a>
+    {% endif %}
+</section>
+
+<section class="search-card" id="vehicle-search-section" data-section="vehicle-search">
+    <div class="section-head">
+        <div>
+            <h2>Find a vehicle</h2>
+            <p class="helper-text">Search by make, model, year, or VIN. Availability is shown first on every vehicle card.</p>
+        </div>
+    </div>
+    <form class="toolbar-form">
+        <label>Search inventory live
+            <input id="vehicle-search-input" type="text" value="{{ q }}" data-live-page-search="#vehicle-results" data-query-param="q" placeholder="VIN, ID, make, model, year, status, or condition">
+        </label>
+        <button type="button" data-clear-search="#vehicle-search-input">Clear Search</button>
+    </form>
+</section>
+
+<section class="results-card" id="vehicle-results" data-section="vehicle-results">
+    <div class="section-head">
+        <div>
+            <h2>Inventory results</h2>
+            <p class="result-summary">Showing {{ vehicles_shown_count|default(vehicles|length) }} vehicle records{% if vehicles_has_more %}. Search first, or show more matching vehicles if needed.{% endif %}</p>
+        </div>
+    </div>
+    <div class="results-grid" id="vehicle-results-grid">
+        {% for vehicle in vehicles %}
+        <article class="record-card" data-filter-text="{{ vehicle.year }} {{ vehicle.make }} {{ vehicle.model }} {{ vehicle.vin }} {{ vehicle.status }} {{ vehicle.condition_type }}">
+            <div class="record-top">
+                <div>
+                    <h3 class="record-title">{{ vehicle.year }} {{ vehicle.make }} {{ vehicle.model }}</h3>
+                    <p class="record-meta">Vehicle ID {{ vehicle.vehicle_id }}</p>
+                </div>
+                <span class="status-pill {% if vehicle.status == 'Available' %}status-available{% elif vehicle.status == 'Sold' %}status-sold{% elif vehicle.status == 'Removed' %}status-removed{% endif %}">{{ vehicle.status }}</span>
+            </div>
+            <div class="detail-grid">
+                <div class="detail"><span>VIN</span><span>{{ vehicle.vin }}</span></div>
+                <div class="detail"><span>Price</span><span>{{ vehicle.price or 'Not set' }}</span></div>
+                <div class="detail"><span>Mileage</span><span>{{ vehicle.mileage or 'Not set' }}</span></div>
+                <div class="detail"><span>Condition</span><span>{{ vehicle.condition_type }}</span></div>
+            </div>
+            {% if session.get('role_name') in ['Sales Staff', 'Administrator'] %}
+            <details>
+                <summary>Manage Vehicle</summary>
+                <form class="inline-edit" method="POST" action="/vehicles">
+                    <input type="hidden" name="action" value="update">
+                    <input type="hidden" name="vehicle_id" value="{{ vehicle.vehicle_id }}">
+                    <div class="field-grid">
+                        <label>Make
+                            <input type="text" name="make" value="{{ vehicle.make or '' }}" required>
+                        </label>
+                        <label>Model
+                            <input type="text" name="model" value="{{ vehicle.model or '' }}" required>
+                        </label>
+                        <label>Year
+                            <input type="text" inputmode="numeric" name="year" value="{{ vehicle.year or '' }}" minlength="4" maxlength="4" pattern="[0-9]{4}" required>
+                        </label>
+                        <label>VIN digits
+                            <input type="text" name="vin" value="{{ vehicle.vin[3:] if vehicle.vin and vehicle.vin.startswith('VIN') else vehicle.vin }}" minlength="14" maxlength="14" pattern="[0-9]{14}" required>
+                        </label>
+                        <label>Price
+                            <input type="text" inputmode="decimal" name="price" value="{{ vehicle.price or '' }}">
+                        </label>
+                        <label>Mileage
+                            <input type="text" inputmode="numeric" name="mileage" value="{{ vehicle.mileage or '' }}" pattern="[0-9]*">
+                        </label>
+                        <label>Condition
+                            <select name="condition_type">
+                                <option {% if vehicle.condition_type == 'New' %}selected{% endif %}>New</option>
+                                <option {% if vehicle.condition_type == 'Used' %}selected{% endif %}>Used</option>
+                            </select>
+                        </label>
+                        <label>Status
+                            <select name="status">
+                                <option {% if vehicle.status == 'Available' %}selected{% endif %}>Available</option>
+                                <option {% if vehicle.status == 'Sold' %}selected{% endif %}>Sold</option>
+                                <option {% if vehicle.status == 'Removed' %}selected{% endif %}>Removed</option>
+                            </select>
+                        </label>
+                    </div>
+                    <input type="submit" value="Save Vehicle Changes">
+                </form>
+                <form class="danger-form inline-edit" method="POST" action="/vehicles" onsubmit="return confirm('Remove vehicle {{ vehicle.vehicle_id }} from inventory?')">
+                    <input type="hidden" name="action" value="remove">
+                    <input type="hidden" name="vehicle_id" value="{{ vehicle.vehicle_id }}">
+                    <input type="submit" value="Remove From Inventory">
+                </form>
+            </details>
+            {% endif %}
+        </article>
+        {% else %}
+        <div class="empty-state">No vehicles found. Try a make, model, year, or VIN.</div>
+        {% endfor %}
+    </div>
+    {% if vehicles_has_more %}
+    <div class="load-more" data-next-limit="{{ vehicles_limit + 20 }}">
+        <a href="{{ vehicles_next_url }}">Show more matching vehicles</a>
+    </div>
+    {% endif %}
+</section>
+
+{% if session.get('role_name') in ['Sales Staff', 'Administrator'] %}
+<section class="task-card" id="vehicle-create" data-section="vehicle-create">
+    <div class="section-head">
+        <div>
+            <h2>Add vehicle</h2>
+            <p class="helper-text">Create an inventory record with the details employees need to recognize the vehicle later.</p>
+        </div>
+    </div>
+    <details>
+        <summary>Open vehicle form</summary>
+    <form class="record-form" method="POST" action="/vehicles">
+        <input type="hidden" name="action" value="create">
+        <div class="field-grid">
+            <label>Make
+                <input type="text" name="make" placeholder="Toyota" required>
+            </label>
+            <label>Model
+                <input type="text" name="model" placeholder="Camry" required>
+            </label>
+            <label>Year
+                <input type="text" inputmode="numeric" name="year" placeholder="2024" minlength="4" maxlength="4" pattern="[0-9]{4}" required>
+            </label>
+            <label>VIN digits
+                <input type="text" name="vin" placeholder="10000000000014" minlength="14" maxlength="14" pattern="[0-9]{14}" required>
+            </label>
+            <label>Price
+                <input type="text" inputmode="decimal" name="price" placeholder="32000.00">
+            </label>
+            <label>Mileage
+                <input type="text" inputmode="numeric" name="mileage" placeholder="0" pattern="[0-9]*">
+            </label>
+            <label>Condition
+                <select name="condition_type"><option>New</option><option>Used</option></select>
+            </label>
+            <label>Status
+                <select name="status"><option>Available</option><option>Sold</option><option>Removed</option></select>
+            </label>
+        </div>
+        <input type="submit" value="Add Vehicle">
+    </form>
+    </details>
+</section>
+{% endif %}
+{% endblock %}

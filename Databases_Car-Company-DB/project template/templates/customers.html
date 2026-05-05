@@ -1,0 +1,171 @@
+{% extends "layout.html" %}
+
+{% block title %}Customers{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div>
+        <p class="eyebrow">People</p>
+        <h1>Customers</h1>
+        <p class="hero-copy">Find a customer, add a new one, or review their sales, service, and loan history.</p>
+    </div>
+</section>
+
+<section class="action-grid">
+    <a class="action-tile" href="#customer-search" data-focus-target="#customer-search-input">
+        <span class="status-pill">Find</span>
+        <h2>Find Customer</h2>
+        <p class="helper-text">Search by any part of a name, phone, email, address, or ID.</p>
+    </a>
+    {% if session.get('role_name') != 'Accountant' %}
+    <a class="action-tile" href="#customer-create" data-open-target="#customer-create">
+        <span class="status-pill status-success">Add</span>
+        <h2>Add Customer</h2>
+        <p class="helper-text">Open a short form to create a new contact record.</p>
+    </a>
+    {% endif %}
+    <a class="action-tile" href="#customer-history">
+        <span class="status-pill">History</span>
+        <h2>Review History</h2>
+        <p class="helper-text">Scan customer sales, service, and loan activity.</p>
+    </a>
+</section>
+
+<section class="search-card" id="customer-search" data-section="customer-search">
+    <div class="section-head">
+        <div>
+            <h2>Find a customer</h2>
+            <p class="helper-text">Search by name, email, or phone. Use the quick filter to narrow the cards already on this page.</p>
+        </div>
+    </div>
+    <form class="toolbar-form">
+        <label>Search customers live
+            <input id="customer-search-input" type="text" value="{{ q }}" data-customer-search="#customer-results-grid" placeholder="Name, email, phone, address, or ID">
+        </label>
+        <button type="button" data-clear-search="#customer-search-input">Clear Search</button>
+    </form>
+</section>
+
+<section class="results-card" data-section="customer-results">
+    <div class="section-head">
+        <div>
+            <h2>Customer results</h2>
+            <p class="result-summary">Showing {{ customers_shown_count|default(customers|length) }} customer records{% if customers_has_more %}. Search first, or show more matching customers if needed.{% endif %}</p>
+        </div>
+    </div>
+    <div class="results-grid" id="customer-results-grid" data-can-edit="{% if session.get('role_name') != 'Accountant' %}true{% else %}false{% endif %}">
+        {% for customer in customers %}
+        <article class="record-card" data-filter-text="{{ customer.customer_id }} {{ customer.name }} {{ customer.email or '' }} {{ customer.phones or '' }} {{ customer.address or '' }}">
+            <div class="record-top">
+                <div>
+                    <h3 class="record-title">{{ customer.name }}</h3>
+                    <p class="record-meta">Customer ID {{ customer.customer_id }}</p>
+                </div>
+                <span class="status-pill">Customer</span>
+            </div>
+            <div class="detail-grid">
+                <div class="detail"><span>Phone</span><span>{{ customer.phones or 'No phone saved' }}</span></div>
+                <div class="detail"><span>Email</span><span>{{ customer.email or 'No email saved' }}</span></div>
+                <div class="detail full"><span>Address</span><span>{{ customer.address or 'No address saved' }}</span></div>
+            </div>
+            {% if session.get('role_name') != 'Accountant' %}
+            <details>
+                <summary>Edit Customer</summary>
+                <form class="inline-edit" method="POST" action="/customers">
+                    <input type="hidden" name="action" value="update">
+                    <input type="hidden" name="customer_id" value="{{ customer.customer_id }}">
+                    <div class="field-grid">
+                        <label>Name
+                            <input type="text" name="name" value="{{ customer.name }}" required>
+                        </label>
+                        <label>Email
+                            <input type="email" name="email" value="{{ customer.email or '' }}">
+                        </label>
+                        <label class="full">Phones
+                            <input type="text" name="phones" value="{{ customer.phones or '' }}" placeholder="5551234567, 5559876543">
+                        </label>
+                        <label class="full">Address
+                            <input type="text" name="address" value="{{ customer.address or '' }}">
+                        </label>
+                    </div>
+                    <input type="submit" value="Save Customer Changes">
+                </form>
+            </details>
+            {% endif %}
+        </article>
+        {% else %}
+        <div class="empty-state">No customers found. Try a name, email, or phone number.</div>
+        {% endfor %}
+    </div>
+    {% if customers_has_more %}
+    <div class="load-more" data-next-limit="{{ customers_limit + 20 }}">
+        <a href="{{ customers_next_url }}">Show more matching customers</a>
+    </div>
+    {% endif %}
+</section>
+
+{% if session.get('role_name') != 'Accountant' %}
+<section class="task-card" id="customer-create" data-section="customer-create">
+    <div class="section-head">
+        <div>
+            <h2>Add new customer</h2>
+            <p class="helper-text">Create the contact record once, then use it everywhere else in the app.</p>
+        </div>
+    </div>
+    <details>
+        <summary>Open customer form</summary>
+    <form class="record-form" method="POST" action="/customers">
+        <input type="hidden" name="action" value="create">
+        <div class="field-grid">
+            <label>Full name
+                <input type="text" name="name" placeholder="John Smith" required>
+            </label>
+            <label>Email
+                <input type="email" name="email" placeholder="john@example.com">
+            </label>
+            <label class="full">Phone numbers
+                <input type="text" name="phones" placeholder="5551234567, 5559876543">
+            </label>
+            <label class="full">Address
+                <input type="text" name="address" placeholder="Street address">
+            </label>
+        </div>
+        <input type="submit" value="Add Customer">
+    </form>
+    </details>
+</section>
+{% endif %}
+
+<section class="results-card" id="customer-history" data-section="customer-history">
+    <div class="section-head">
+        <div>
+            <h2>Customer history</h2>
+            <p class="result-summary">Showing {{ histories_shown_count|default(histories|length) }} history records{% if histories_has_more %}. Show more only when you need a wider working set.{% endif %}</p>
+        </div>
+    </div>
+    <div class="results-grid">
+        {% for item in histories %}
+        <article class="record-card" data-filter-text="{{ item.customer_name }} {{ item.record_type }} {{ item.vin }} {{ item.amount }}">
+            <div class="record-top">
+                <div>
+                    <h3 class="record-title">{{ item.customer_name }}</h3>
+                    <p class="record-meta">{{ item.record_type }}{% if item.record_date %} on {{ item.record_date }}{% endif %}</p>
+                </div>
+                <span class="status-pill">{{ item.record_type }}</span>
+            </div>
+            <div class="detail-grid">
+                <div class="detail"><span>VIN</span><span>{{ item.vin }}</span></div>
+                <div class="detail"><span>Amount</span><span>{{ item.amount }}</span></div>
+            </div>
+        </article>
+        {% else %}
+        <div class="empty-state">No customer history found.</div>
+        {% endfor %}
+    </div>
+    {% if histories_has_more %}
+    <div class="load-more" data-next-limit="{{ histories_limit + 20 }}">
+        <a href="{{ histories_next_url }}">Show more history records</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

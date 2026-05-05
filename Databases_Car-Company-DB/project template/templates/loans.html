@@ -1,0 +1,264 @@
+{% extends "layout.html" %}
+
+{% block title %}Loans{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div>
+        <p class="eyebrow">Finance</p>
+        <h1>Loans & Payments</h1>
+        <p class="hero-copy">Create loans, record payments, and check balances from one organized workspace.</p>
+    </div>
+</section>
+
+<section class="action-grid">
+    <a class="action-tile" href="#create-loan" data-open-target="#create-loan" data-focus-target="#loan-customer-choice-search">
+        <span class="status-pill">Create</span>
+        <h2>Create Loan</h2>
+        <p class="helper-text">Set up financing for a customer and vehicle.</p>
+    </a>
+    <a class="action-tile" href="#record-payment" data-open-target="#record-payment" data-focus-target="#payment-loan-choice-search">
+        <span class="status-pill status-success">Payment</span>
+        <h2>Record Payment</h2>
+        <p class="helper-text">Apply a payment and update the remaining balance.</p>
+    </a>
+</section>
+
+<section class="search-card" data-section="loan-search">
+    <div class="section-head">
+        <div>
+            <h2>Find loans</h2>
+            <p class="helper-text">Search by customer, VIN, or approval status.</p>
+        </div>
+    </div>
+    <form class="toolbar-form">
+        <label>Search loans live
+            <input id="loan-search-input" type="text" value="{{ q }}" data-live-page-search="#loan-results" data-query-param="q" placeholder="Customer, VIN, loan ID, status, or balance">
+        </label>
+        <button type="button" data-clear-search="#loan-search-input">Clear Search</button>
+    </form>
+</section>
+
+<section class="task-card" id="create-loan" data-section="loan-create">
+    <div class="section-head">
+        <div>
+            <h2>Create loan</h2>
+            <p class="helper-text">Type in each picker and choose the matching customer and vehicle card.</p>
+        </div>
+    </div>
+    <details>
+        <summary>Open loan form</summary>
+    <form class="record-form" method="POST" action="/loans">
+        <input type="hidden" name="action" value="create">
+        <div class="field-grid">
+            <div class="choice-picker full" data-choice-picker data-choice-source="/api/choices?type=customers">
+                <label>Search customers
+                    <input id="loan-customer-choice-search" type="text" data-choice-search placeholder="Customer name">
+                </label>
+                <select class="choice-select" name="customer_id" required>
+                    {% for customer in customers %}<option value="{{ customer.customer_id }}">{{ customer.name }}</option>{% endfor %}
+                </select>
+                <div class="choice-grid">
+                    {% for customer in customers %}
+                    <button type="button" class="choice-card" data-choice-value="{{ customer.customer_id }}" data-filter-text="{{ customer.name }} {{ customer.email or '' }} {{ customer.phones or '' }} {{ customer.customer_id }}">
+                        <strong>{{ customer.name }}</strong>
+                        <span>{{ customer.phones or customer.email or 'Customer ID ' ~ customer.customer_id }}</span>
+                    </button>
+                    {% else %}
+                    <div class="empty-state">No customers loaded. Start typing to search customers.</div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="choice-picker full" data-choice-picker data-choice-source="/api/choices?type=vehicles">
+                <label>Search vehicles
+                    <input type="text" data-choice-search placeholder="VIN, make, or model">
+                </label>
+                <select class="choice-select" name="vehicle_id" required>
+                    {% for vehicle in vehicles %}<option value="{{ vehicle.vehicle_id }}">{{ vehicle.vin }} {{ vehicle.make }} {{ vehicle.model }}</option>{% endfor %}
+                </select>
+                <div class="choice-grid">
+                    {% for vehicle in vehicles %}
+                    <button type="button" class="choice-card" data-choice-value="{{ vehicle.vehicle_id }}" data-filter-text="{{ vehicle.vin }} {{ vehicle.make }} {{ vehicle.model }} {{ vehicle.year }} {{ vehicle.status }}">
+                        <strong>{{ vehicle.make }} {{ vehicle.model }}</strong>
+                        <span>{{ vehicle.vin }}{% if vehicle.status %} · {{ vehicle.status }}{% endif %}</span>
+                    </button>
+                    {% else %}
+                    <div class="empty-state">No vehicles loaded. Start typing to search inventory.</div>
+                    {% endfor %}
+                </div>
+            </div>
+            <label>Loan amount
+                <input id="loan-amount" type="text" inputmode="decimal" name="amount" placeholder="Loan amount" required>
+            </label>
+            <label>Interest rate
+                <input type="text" inputmode="decimal" name="interest_rate" placeholder="Interest rate (%)" required>
+            </label>
+            <label>Term in months
+                <input type="text" inputmode="numeric" name="term" placeholder="Term" pattern="[0-9]*" required>
+            </label>
+            <label>Monthly payment
+                <input type="text" inputmode="decimal" name="monthly_payment" placeholder="Monthly payment" required>
+            </label>
+            <label>Approval status
+                <select name="approval_status"><option>Pending</option><option>Approved</option><option>Rejected</option></select>
+            </label>
+        </div>
+        <input type="submit" value="Create Loan">
+    </form>
+    </details>
+</section>
+
+<section class="task-card" id="record-payment" data-section="payment-create">
+    <div class="section-head">
+        <div>
+            <h2>Record payment</h2>
+            <p class="helper-text">Search inside this picker and choose the loan card to apply a payment.</p>
+        </div>
+    </div>
+    <details>
+        <summary>Open payment form</summary>
+    <form class="record-form" method="POST" action="/loans">
+        <input type="hidden" name="action" value="payment">
+        <div class="field-grid">
+            <div class="choice-picker full" data-choice-picker data-choice-source="/api/choices?type=loans">
+                <label>Search loan to pay
+                    <input id="payment-loan-choice-search" type="text" data-choice-search placeholder="Customer, loan ID, VIN, or balance">
+                </label>
+                <select class="choice-select" name="loan_id" required>
+                    {% for loan in loans %}<option value="{{ loan.loan_id }}">Loan {{ loan.loan_id }} - {{ loan.customer }} - Balance {{ loan.outstanding_balance }}</option>{% endfor %}
+                </select>
+                <div class="choice-grid">
+                    {% for loan in loans %}
+                    <button type="button" class="choice-card" data-choice-value="{{ loan.loan_id }}" data-filter-text="{{ loan.loan_id }} {{ loan.customer }} {{ loan.vin }} {{ loan.vehicle }} {{ loan.outstanding_balance }} {{ loan.approval_status }}">
+                        <strong>{{ loan.customer }}</strong>
+                        <span>Loan {{ loan.loan_id }} · Balance {{ loan.outstanding_balance }}</span>
+                    </button>
+                    {% else %}
+                    <div class="empty-state">No loans loaded. Start typing to search loan records.</div>
+                    {% endfor %}
+                </div>
+            </div>
+            <label>Payment date
+                <input type="date" name="payment_date" required>
+            </label>
+            <label>Payment amount
+                <input id="payment-amount" type="text" inputmode="decimal" name="payment_amount" placeholder="Payment amount" required>
+            </label>
+            <label>Payment method
+                <select name="payment_method" required>
+                    <option value="Cash">Cash</option>
+                    <option value="Credit Card">Credit Card</option>
+                    <option value="Check">Check</option>
+                    <option value="Bank Transfer">Bank Transfer</option>
+                </select>
+            </label>
+        </div>
+        <input type="submit" value="Record Payment">
+    </form>
+    </details>
+</section>
+
+<section class="results-card" id="loan-results" data-section="loan-results">
+    <div class="section-head">
+        <div>
+            <h2>Loan records</h2>
+            <p class="result-summary">Showing {{ loans_shown_count|default(loans|length) }} loan records{% if loans_has_more %}. Search first, or show more matching loans if needed.{% endif %}</p>
+        </div>
+    </div>
+    <div class="results-grid" id="loan-results-grid">
+        {% for loan in loans %}
+        <article class="record-card" data-filter-text="{{ loan.loan_id }} {{ loan.customer }} {{ loan.vin }} {{ loan.vehicle }} {{ loan.approval_status }} {{ loan.outstanding_balance }} {{ loan.amount }} {{ loan.monthly_payment }}">
+            <div class="record-top">
+                <div>
+                    <h3 class="record-title">{{ loan.customer }}</h3>
+                    <p class="record-meta">Loan ID {{ loan.loan_id }} · {{ loan.vehicle }}</p>
+                </div>
+                <span class="status-pill {% if loan.approval_status == 'Approved' %}status-approved{% elif loan.approval_status == 'Pending' %}status-pending{% elif loan.approval_status == 'Rejected' %}status-rejected{% endif %}">{{ loan.approval_status }}</span>
+            </div>
+            <div class="detail-grid">
+                <div class="detail"><span>Outstanding</span><span>{{ loan.outstanding_balance }}</span></div>
+                <div class="detail"><span>Monthly</span><span>{{ loan.monthly_payment }}</span></div>
+                <div class="detail"><span>VIN</span><span>{{ loan.vin }}</span></div>
+                <div class="detail"><span>Term</span><span>{{ loan.term }} months</span></div>
+                <div class="detail"><span>Amount</span><span>{{ loan.amount }}</span></div>
+                <div class="detail"><span>Interest</span><span>{{ loan.interest_rate }}%</span></div>
+            </div>
+            <details>
+                <summary>Manage Loan</summary>
+                <form class="inline-edit" method="POST" action="/loans">
+                    <input type="hidden" name="action" value="update_loan">
+                    <input type="hidden" name="loan_id" value="{{ loan.loan_id }}">
+                    <div class="field-grid">
+                        <label>Approval status
+                            <select name="approval_status">
+                                <option {% if loan.approval_status=='Pending' %}selected{% endif %} value="Pending">Pending</option>
+                                <option {% if loan.approval_status=='Approved' %}selected{% endif %} value="Approved">Approved</option>
+                                <option {% if loan.approval_status=='Rejected' %}selected{% endif %} value="Rejected">Rejected</option>
+                            </select>
+                        </label>
+                        <label>Amount
+                            <input type="text" inputmode="decimal" name="amount" value="{{ loan.amount }}" required>
+                        </label>
+                        <label>Interest
+                            <input type="text" inputmode="decimal" name="interest_rate" value="{{ loan.interest_rate }}" required>
+                        </label>
+                        <label>Term
+                            <input type="text" inputmode="numeric" name="term" value="{{ loan.term }}" pattern="[0-9]*" required>
+                        </label>
+                        <label>Monthly
+                            <input type="text" inputmode="decimal" name="monthly_payment" value="{{ loan.monthly_payment }}" required>
+                        </label>
+                    </div>
+                    <input type="submit" value="Save Loan Changes">
+                </form>
+                <form class="danger-form inline-edit" method="POST" action="/loans" onsubmit="return confirm('Delete loan {{ loan.loan_id }}?')">
+                    <input type="hidden" name="action" value="delete_loan">
+                    <input type="hidden" name="loan_id" value="{{ loan.loan_id }}">
+                    <input type="submit" value="Delete Loan">
+                </form>
+            </details>
+        </article>
+        {% else %}
+        <div class="empty-state">No loans found. Try a customer, VIN, or status.</div>
+        {% endfor %}
+    </div>
+    {% if loans_has_more %}
+    <div class="load-more" data-next-limit="{{ loans_limit + 20 }}">
+        <a href="{{ loans_next_url }}">Show more matching loans</a>
+    </div>
+    {% endif %}
+</section>
+
+<section class="results-card" data-section="payment-history">
+    <div class="section-head">
+        <div>
+            <h2>Payment history</h2>
+            <p class="result-summary">Showing {{ payments_shown_count|default(payments|length) }} payment records{% if payments_has_more %}. Show more only when needed.{% endif %}</p>
+        </div>
+    </div>
+    <div class="results-grid">
+        {% for payment in payments %}
+        <article class="record-card">
+            <div class="record-top">
+                <div>
+                    <h3 class="record-title">{{ payment.amount }}</h3>
+                    <p class="record-meta">Payment ID {{ payment.payment_id }} · Loan {{ payment.loan_id }}</p>
+                </div>
+                <span class="status-pill status-success">{{ payment.payment_method }}</span>
+            </div>
+            <div class="detail-grid">
+                <div class="detail"><span>Date</span><span>{{ payment.payment_date }}</span></div>
+                <div class="detail"><span>Remaining</span><span>{{ payment.remaining_balance }}</span></div>
+            </div>
+        </article>
+        {% else %}
+        <div class="empty-state">No payments found.</div>
+        {% endfor %}
+    </div>
+    {% if payments_has_more %}
+    <div class="load-more" data-next-limit="{{ payments_limit + 20 }}">
+        <a href="{{ payments_next_url }}">Show more payments</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

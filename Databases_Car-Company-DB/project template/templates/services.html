@@ -1,0 +1,192 @@
+{% extends "layout.html" %}
+
+{% block title %}Services{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div>
+        <p class="eyebrow">Service</p>
+        <h1>Service & Repairs</h1>
+        <p class="hero-copy">Record work done on a vehicle and review service history by VIN.</p>
+    </div>
+</section>
+
+<section class="action-grid">
+    <a class="action-tile" href="#service-create" data-open-target="#service-create" data-focus-target="#service-customer-choice-search">
+        <span class="status-pill status-warning">Start</span>
+        <h2>Record Service</h2>
+        <p class="helper-text">Pick the customer, vehicle, technician, work type, and cost.</p>
+    </a>
+    <a class="action-tile" href="#service-search" data-focus-target="#service-history-search">
+        <span class="status-pill">History</span>
+        <h2>Find Service History</h2>
+        <p class="helper-text">Search previous repairs by VIN, customer, technician, or service type.</p>
+    </a>
+</section>
+
+<section class="task-card" id="service-create" data-section="service-create">
+    <div class="section-head">
+        <div>
+            <h2>Record service</h2>
+            <p class="helper-text">Start by finding the customer and vehicle, then describe the work and cost.</p>
+        </div>
+    </div>
+    <details>
+        <summary>Open service form</summary>
+    <form class="record-form" method="POST" action="/services">
+        <input type="hidden" name="action" value="create">
+        <div class="field-grid">
+            <h3 class="full">1. Customer and vehicle</h3>
+            <div class="choice-picker full" data-choice-picker data-choice-source="/api/choices?type=customers">
+                <label>Search customers
+                    <input id="service-customer-choice-search" type="text" data-choice-search placeholder="Customer name">
+                </label>
+                <select class="choice-select" name="customer_id" required>
+                    {% for customer in customers %}<option value="{{ customer.customer_id }}">{{ customer.name }}</option>{% endfor %}
+                </select>
+                <div class="choice-grid">
+                    {% for customer in customers %}
+                    <button type="button" class="choice-card" data-choice-value="{{ customer.customer_id }}" data-filter-text="{{ customer.name }} {{ customer.email or '' }} {{ customer.phones or '' }} {{ customer.customer_id }}">
+                        <strong>{{ customer.name }}</strong>
+                        <span>{{ customer.phones or customer.email or 'Customer ID ' ~ customer.customer_id }}</span>
+                    </button>
+                    {% else %}
+                    <div class="empty-state">No customers loaded. Start typing to search customers.</div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="choice-picker full" data-choice-picker data-choice-source="/api/choices?type=vehicles">
+                <label>Search vehicles
+                    <input type="text" data-choice-search placeholder="VIN, make, or model">
+                </label>
+                <select class="choice-select" name="vehicle_id" required>
+                    {% for vehicle in vehicles %}<option value="{{ vehicle.vehicle_id }}">{{ vehicle.vin }} {{ vehicle.make }} {{ vehicle.model }}</option>{% endfor %}
+                </select>
+                <div class="choice-grid">
+                    {% for vehicle in vehicles %}
+                    <button type="button" class="choice-card" data-choice-value="{{ vehicle.vehicle_id }}" data-filter-text="{{ vehicle.vin }} {{ vehicle.make }} {{ vehicle.model }} {{ vehicle.year }} {{ vehicle.status }}">
+                        <strong>{{ vehicle.make }} {{ vehicle.model }}</strong>
+                        <span>{{ vehicle.vin }}{% if vehicle.status %} · {{ vehicle.status }}{% endif %}</span>
+                    </button>
+                    {% else %}
+                    <div class="empty-state">No vehicles loaded. Start typing to search inventory.</div>
+                    {% endfor %}
+                </div>
+            </div>
+            <h3 class="full">2. Work performed</h3>
+            <div class="choice-picker full" data-choice-picker data-choice-source="/api/choices?type=service_employees">
+                <label>Search technicians
+                    <input type="text" data-choice-search placeholder="Technician name">
+                </label>
+                <select class="choice-select" name="user_id" required>
+                    {% for employee in service_employees %}<option value="{{ employee.user_id }}">{{ employee.name }}</option>{% endfor %}
+                </select>
+                <div class="choice-grid">
+                    {% for employee in service_employees %}
+                    <button type="button" class="choice-card" data-choice-value="{{ employee.user_id }}" data-filter-text="{{ employee.name }} service staff technician {{ employee.user_id }}">
+                        <strong>{{ employee.name }}</strong>
+                        <span>Technician · ID {{ employee.user_id }}</span>
+                    </button>
+                    {% else %}
+                    <div class="empty-state">No service employees loaded.</div>
+                    {% endfor %}
+                </div>
+            </div>
+            <label>Service type
+                <input type="text" name="service_type" placeholder="Oil Change" required>
+            </label>
+            <h3 class="full">3. Cost and parts</h3>
+            <label>Service date
+                <input type="date" name="service_date" required>
+            </label>
+            <label>Total service cost
+                <input type="text" inputmode="decimal" name="cost" placeholder="Labor + service charge" required>
+            </label>
+            <label>Parts used
+                <input type="text" name="parts" placeholder="oil filter, brake pad">
+            </label>
+            <label>Total parts cost
+                <input type="text" inputmode="decimal" name="part_total_cost" placeholder="Total for all listed parts">
+            </label>
+        </div>
+        <input type="submit" value="Create Service">
+    </form>
+    </details>
+</section>
+
+<section class="search-card" id="service-search" data-section="service-search">
+    <div class="section-head">
+        <div>
+            <h2>Find service history</h2>
+            <p class="helper-text">Search by VIN or vehicle ID to narrow the history.</p>
+        </div>
+    </div>
+    <form class="toolbar-form">
+        <label>Search service records live
+            <input id="service-history-search" type="text" value="{{ vin }}" data-live-page-search="#service-results" data-query-param="vin" placeholder="VIN, vehicle ID, customer, technician, or service type">
+        </label>
+        <button type="button" data-clear-search="#service-history-search">Clear Search</button>
+    </form>
+</section>
+
+<section class="results-card" id="service-results" data-section="service-results">
+    <div class="section-head">
+        <div>
+            <h2>Service history</h2>
+            <p class="result-summary">Showing {{ services_shown_count|default(services|length) }} service records{% if services_has_more %}. Show more only when you need a wider working set.{% endif %}</p>
+        </div>
+    </div>
+    <div class="results-grid" id="service-results-grid">
+        {% for service in services %}
+        <article class="record-card" data-filter-text="{{ service.service_id }} {{ service.customer }} {{ service.vin }} {{ service.vehicle }} {{ service.technician }} {{ service.service_type }} {{ service.service_date }} {{ service.cost }} {{ service.parts or '' }}">
+            <div class="record-top">
+                <div>
+                    <h3 class="record-title">{{ service.service_type }}</h3>
+                    <p class="record-meta">{{ service.customer }} · Service ID {{ service.service_id }}</p>
+                </div>
+                <span class="status-pill status-warning">{{ service.service_date }}</span>
+            </div>
+            <div class="detail-grid">
+                <div class="detail"><span>Vehicle</span><span>{{ service.vehicle }}</span></div>
+                <div class="detail"><span>VIN</span><span>{{ service.vin }}</span></div>
+                <div class="detail"><span>Technician</span><span>{{ service.technician }}</span></div>
+                <div class="detail"><span>Cost</span><span>{{ service.cost }}</span></div>
+            </div>
+            {% if service.parts %}
+            <div class="tags">
+                {% for part in service.parts.split(', ') %}
+                <span class="tag">{{ part }}</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+            <details>
+                <summary>Edit Service</summary>
+                <form class="inline-edit" method="POST" action="/services">
+                    <input type="hidden" name="action" value="update">
+                    <input type="hidden" name="service_id" value="{{ service.service_id }}">
+                    <div class="field-grid">
+                        <label>Type
+                            <input type="text" name="service_type" value="{{ service.service_type }}" required>
+                        </label>
+                        <label>Date
+                            <input type="date" name="service_date" value="{{ service.service_date }}" required>
+                        </label>
+                        <label>Cost
+                            <input type="text" inputmode="decimal" name="cost" value="{{ service.cost }}" required>
+                        </label>
+                    </div>
+                    <input type="submit" value="Save Service Changes">
+                </form>
+            </details>
+        </article>
+        {% else %}
+        <div class="empty-state">No service records found. Try a VIN or vehicle ID.</div>
+        {% endfor %}
+    </div>
+    {% if services_has_more %}
+    <div class="load-more" data-next-limit="{{ services_limit + 20 }}">
+        <a href="{{ services_next_url }}">Show more service records</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

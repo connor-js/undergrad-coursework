@@ -1,0 +1,42 @@
+{% extends "layout.html" %}
+
+{% block title %}Employee Login{% endblock %}
+
+{% block styles %}
+    main {
+        min-height: calc(100vh - 140px);
+        display: grid;
+        place-items: center;
+    }
+
+    .login-card {
+        width: min(100%, 520px);
+        padding: 34px;
+        background:
+            radial-gradient(circle at top right, rgba(115, 167, 255, 0.16), transparent 18rem),
+            linear-gradient(180deg, rgba(20, 31, 49, 0.98), rgba(11, 17, 28, 0.98));
+        border: 1px solid var(--line);
+        border-radius: 30px;
+        box-shadow: var(--shadow);
+    }
+{% endblock %}
+
+{% block content %}
+<section class="login-card">
+    <p class="eyebrow">Employee Workspace</p>
+    <h1>Employee Login</h1>
+    <p class="hero-copy">Sign in to manage customers, vehicles, sales, service, loans, accounting, and reports.</p>
+
+    <form class="record-form" method="POST" action="/" style="margin-top: 24px;">
+        <label for="username">Username
+            <input type="text" id="username" name="username" autocomplete="username" required autofocus>
+        </label>
+
+        <label for="password">Password
+            <input type="password" id="password" name="password" autocomplete="current-password" required>
+        </label>
+
+        <input type="submit" value="Log In">
+    </form>
+</section>
+{% endblock %}
