@@ -1,0 +1,297 @@
+Project Definition and Requirements
+    Part 1: Project Definition
+        Definition
+            We are designing a database application for a startup company. The business domain is in the car industry. The company is planning to have the following business divisions:
+                Sales
+                Maintenance Services
+                Financial services
+            Every division supports multiple departments. The following list presents the departments:
+                Sales
+                    Dealers New Car Sales
+                    Dealers Used Car Sales
+                    Online Used Car Sales
+                Maintenance Services
+                Financial Services, and Loans
+                Accounting
+            We need to develop an application that supports the following components:
+                Database and Data Storage
+                Business Logic (Backend)
+                Web User Interface (Frontend)
+            Technologies
+                MySQL Database Server for Data Storage, this is running in a docker container
+                Business Logic implemented in Python
+                Graphical User Interface implemented using web technologies
+                Development webserver is python flask library
+            Milestones
+                Requirements specification (please refer to the provided requirements)
+                Database ER Design (Diagram) - To be submitted by project teams (Due Apr 5th)
+                Database Schema Design (SQL file) - To be submitted by project teams (Due Apr 19th)
+                Implementation (flask app) - To be submitted by project teams (Due May 10th)
+                Presentation - To be presented by project teams (Week of May 5th)
+
+    Part 2: Functional Requirements
+        1. User and Access Management
+            1.1 User Authentication
+                The system shall:
+                    Allow users to log in using a unique username and password.
+                    Validate credentials and role before granting access based on the role.
+                    Allow users to log out of the system.
+            1.2 Role-Based Access Control
+                The system shall:
+                    Support different user roles (e.g., Sales Staff, Service Staff, Finance Staff, Accountant, Administrator).
+                    Restrict access to only the relevant division and department data.
+                    Allow administrators to create, modify, and deactivate user accounts.
+        2. Organizational Structure Management
+            2.1 Division Management
+                The system shall:
+                    Store information about company divisions:
+                        Sales
+                        Maintenance Services
+                        Financial Services
+                    Allow administrators to add, update, or remove divisions.
+            2.2 Department Management
+                The system shall:
+                    Maintain records of departments within divisions.
+                    Departments include:
+                        Sales Division: Dealers New Car Sales, Dealers Used Car Sales, Online Used Car Sales
+                        Maintenance Services Division
+                        Financial Services Division: Financial Services and Loans, Accounting
+                    Associate each department with a specific division.
+                    Allow administrators to add, edit, or deactivate departments.
+        3. Customer Management
+            The system shall:
+                Store customer information including:
+                    Customer ID
+                    Name
+                    Address
+                    Phone numbers (multi-values)
+                    Email
+                Allow staff to:
+                    Register new customers
+                    Update customer information
+                    Search for customers
+                    View customer purchase and service history.
+        4. Vehicle Management
+            The system shall maintain a vehicle inventory database.
+            The system shall store:
+                Vehicle ID
+                Make
+                Model
+                Year
+                VIN
+                Price
+                Mileage
+                Vehicle condition (new or used)
+                Availability status
+            The system shall allow staff to:
+                Add new vehicles to inventory
+                Update vehicle details
+                Remove vehicles from inventory
+                Search vehicles by make, model, year, or price.
+        5. Sales Management
+            The system shall support vehicle sales for the following departments:
+                Dealers New Car Sales
+                Dealers Used Car Sales
+                Online Used Car Sales
+            The system shall allow sales staff to:
+                Create a sales transaction.
+                Link the sale to: Customer, Vehicle, Sales department, Sales employee.
+                Record: Sale price, Date of sale, Payment method, Financing option (if applicable).
+            The system shall:
+                Automatically update the vehicle availability status after a sale.
+        6. Maintenance Service Management
+            The system shall support service operations performed by the Maintenance Services division.
+            The system shall allow service staff to:
+                Create service records for vehicles.
+                Record: Customer, Vehicle, Service type, Service date, Service technician, Parts used, Service cost.
+            The system shall allow:
+                Updating service records
+                Viewing full service history of a vehicle.
+        7. Financial Services and Loan Management
+            The system shall support financing operations.
+            The system shall allow finance staff to:
+                Create loan records for customers purchasing vehicles.
+                Record: Loan ID, Customer, Vehicle, Loan amount, Interest rate, Loan term, Monthly payment, Loan approval status.
+            The system shall:
+                Track loan payment history.
+                Update loan balance after each payment.
+        8. Accounting Management
+            The system shall support accounting operations.
+            The system shall:
+                Record financial transactions related to: Vehicle sales, Service payments, Loan payments.
+            The system shall allow accountants to:
+                Generate financial records
+                Record revenue
+                Record operational costs
+                Track payments received.
+        9. Reporting and Analytics
+            The system shall allow authorized users to generate reports such as:
+                9.1 Sales Reports: Total vehicles sold, Sales by department, Sales by time period, Revenue from sales.
+                9.2 Service Reports: Number of services performed, Service revenue, Most common service types.
+                9.3 Financial Reports: Loan approvals, Loan payment status, Outstanding balances.
+                9.4 Accounting Reports: Total revenue, Department revenue, Financial summaries.
+        10. Search and Query Functionality
+            The system shall allow users to search for: Customers, Vehicles, Sales transactions, Service records, Loan records.
+            Search filters may include: Date ranges, Department, Customer name, Vehicle model, VIN.
+        11. Data Integrity
+            The system shall:
+                Enforce unique identifiers as required by design.
+                Maintain referential integrity between related data as required by design.
+
+    Part 3: Milestones
+        Requirements specification (please refer to the provided requirements)
+        Database ER Design (Diagram) - To be submitted by project teams (Due Apr 5th)
+            The ER Diagram
+            A report on design rationals and constraints such as functional dependencies.
+        Database Schema Design (SQL file) - To be submitted by project teams (Due Apr 19th)
+            Implement relations and constraints in createDDL.sql, this includes creation of DB too.
+            Implement loadAll.sql with at least 10 tuples per relation and data that tests the constraints.
+            Implement dropDDL.sql to reset the database cleanly. This includes dropping DB too.
+            Write a report providing sample queries.
+            Note: MySQL runs in a Docker container as root user.
+            Data should be sufficient to demonstrate joins and aggregations. Write multiple sample queries in your report.
+            Constraints should reject invalid test inserts. Write at least one example in your report.
+        Implementation (flask app) - To be submitted by project teams (Due May 10th)
+            Project code in a zip file. We will run the project as a flask web app while MySQL runs in a Docker container. DB is imported using the sql files from previous phase of project.
+            A PDF report as a user manual. The logon must be clear. We need an account for every user role. The user manual shows how to run every functional requirement.
+            The app covers the functional requirements described in the Project Functional Requirements page in the Project folder in Blackboard.
+        Presentation - To be presented by project teams (Week of May 5th)
+            The team runs the app and shows running of all functional requirements that are ready. The rest of requirements will be tested later using the submitted user manual and the app code.
+            The presentation shows the functional requirements from the Project Functional Requirements page in the Project folder in Blackboard.
+            The presentation shows there are different user roles and each role has specific privileges. Every role needs a logon account.
+
+    Part 4: ER Design, Functional Dependencies, and Design Decisions
+        Functional Dependencies
+            Primary Keys
+                UserID → Username, PwdHash, Name, Address, User.Email, DeptName
+                DeptName → DivName
+                CustomerID → Name, Address, Customer.Email
+                (CustomerID, Number) → IsCell
+                VehicleID → VIN, Vehicle.Price, Mileage, Condition, Available, ModelID
+                ModelID → Make, Model, Year
+                PartName → QuantityInStock
+                SaleID → UserID, CustomerID, VehicleID, Price, Date, Sale.PayMethod, FinancePlan
+                LoanID → CustomerID, Loan.VehicleID, Amount, Interest, Term, ApprovalStatus
+                PaymentID → LoanID, Amount, Date, LoanPayment.PayMethod
+                ServiceID → CustomerID, VehicleID, UserID, Type, Date, Cost
+                (ServiceID, PartName) → Quantity
+            Candidate Keys
+                VIN → VehicleID
+                Username → UserID
+                User.Email → UserID
+                Customer.Email → CustomerID
+        Design Decisions
+            The main design decisions that were made were to satisfy normal form requirements. For instance, in order to maintain 1NF requirements, we could not multi-value attributes like phone number for Customer or parts used for Service, and instead had to pull them out into a separate table. This satisfies the 1NF requirements since it means that each attribute in each column has exactly one value associated with it.
+            Some things were rearranged to satisfy 3NF, too. For example, the make, model, and year of vehicles was pulled out of the Vehicle table and placed into a separate one to reduce redundancy. If there are going to be multiple 2024 Ford F150s in the DB, not every single one has to store "2024, Ford, F150". So, we plan to have vehicles be indexed with a modelID instead (I originally thought that the VIN could be used for this purpose, but was proven wrong).
+            We also reduced redundancy where we could by not including information twice. For instance, when vehicle service occurs, it does not have to store that the Maintenance Services Department/Division did that within the Service table, both because it is implied by being the "Service" table and because each user (employee) belongs to a division.
+            We made certain other decisions for scalability’s sake. While the requirements section does not say we need to store any extra information on a division, for example, we pulled it out in case that changes in the future. As it is right now, that table could technically be collapsed fully into the Department table and not hurt redundancy. But if the company wants to store values for who a branch/division chief is, or what the budget for that branch is in the future, keeping divisions wholly as a part of the department table does hurt redundancy.
+
+        Design Updates Made During Implementation
+            During implementation we made a few deliberate departures from the original ER diagram in Part 5. They are listed here so the as-built schema (createDDL.sql) and the design narrative stay aligned.
+                VehicleType collapsed into Vehicle: make, model, and year are stored directly on Vehicle. The 3NF rationale in the previous section is acknowledged; the redundancy is bounded by the size of the inventory and the simpler join graph was preferred for the implementation timeline. ModelID is therefore not present.
+                Parts inventory deferred: the standalone Parts table (PartName, QuantityInStock) and the composite-key PartsUsed (ServiceID, PartName, QuantityUsed) from Part 5 were not implemented. The application records parts used per service in the ServiceParts table (part_id surrogate PK, part_name, part_cost). Stock tracking is left for a future iteration.
+                IsCell added: CustomerPhone now carries an is_cell BOOLEAN matching the IsCell attribute described for Phone in Part 5.
+                Sales.department_id retained alongside user_id: this is a deliberate denormalization. Accounting reports group revenue by sales department, and storing department_id directly on Sales avoids joining through User on every report query. The department a sale belongs to never changes after the sale is recorded, so update anomalies do not apply.
+                LoanPayment.remaining_balance removed: the outstanding balance is computed as Loan.amount - SUM(LoanPayment.amount) on every read so there is one source of truth.
+                Accounting.reference_type and reference_id added: each auto-generated Accounting row carries a polymorphic pointer back to its source Sales / Service / LoanPayment row, preserving the audit trail required by Part 8 ("Record financial transactions related to: Vehicle sales, Service payments, Loan payments").
+                CHECK constraints added to enforce enum-like columns (vehicle condition / status, loan approval_status, payment methods, accounting type) and non-negative money / mileage / year ranges, satisfying requirement 11 ("Enforce constraints as required by design").
+                VIN format note: the application uses a synthetic VIN format (literal "VIN" prefix + 14 digits) rather than the real-world 17-character alphanumeric VIN. This is documented in createDDL.sql and exercised by loadAll.sql.
+                Phone format note: phones are validated as 10 digits (US format). The column is VARCHAR(15) to allow international numbers if the policy is later relaxed.
+
+    Part 5: ER Design more fleshed out
+        Diagram Notes & Legend Mapping:
+            Green: Table / Entity
+            Red: Primary Key (PK)
+            Blue: Foreign Key (FK)
+            Orange: Composite Attribute
+            White: Normal Attribute
+            Author's Note: In cases where a foreign key was a part of a composite PK, "(FK)" was used instead of the blue color.
+        Entities and Attributes
+            User
+                UserID (PK)
+                Username
+                PwdHash
+                Name (Composite)
+                Address (Composite)
+                Email
+                DeptName (FK)
+            Department
+                DeptName (PK)
+                DivName (FK)
+            Division
+                DivName (PK)
+            Customer
+                CustomerID (PK)
+                Name (Composite)
+                Address (Composite)
+                Email
+            Phone Number
+                CustomerID (PK/FK)
+                Number (PK)
+                IsCell
+            Sale
+                SaleID (PK)
+                UserID (FK)
+                CustomerID (FK)
+                VehicleID (FK)
+                Price
+                Date
+                PayMethod
+                FinancePlan
+            Vehicle
+                VehicleID (PK)
+                VIN
+                Price
+                Mileage
+                Condition
+                Available
+                ModelID (FK)
+            VehicleType
+                ModelID (PK)
+                Make
+                Model
+                Year
+            Service
+                ServiceID (PK)
+                CustomerID (FK)
+                VehicleID (FK)
+                UserID (FK)
+                Type
+                Date
+                Cost
+            PartsUsed
+                ServiceID (PK/FK)
+                PartName (PK/FK)
+                QuantityUsed
+            Parts
+                PartName (PK)
+                QuantityInStock
+            Loan
+                LoanID (PK)
+                CustomerID (FK)
+                VehicleID (FK)
+                Amount
+                Interest
+                Term
+                ApprovalStatus
+            LoanPayment
+                PaymentID (PK)
+                LoanID (FK)
+                AmountPaid
+                Date
+                Method
+        Relationships
+            WorksFor: Connects User and Department
+            BelongsTo: Connects Department and Division
+            HasPhone: Connects Customer and Phone Number
+            bought: Connects Customer and Sale
+            Sold: Connects User and Sale
+            purchased: Connects Sale and Vehicle
+            IsOf: Connects Vehicle and VehicleType
+            Borrowed: Connects Customer and Loan
+            Borrowed: Connects Vehicle and Loan
+            HasPayments: Connects Loan and LoanPayment
+            Repaired: Connects Service and Vehicle
+            Serviced: Connects User and Service
+            PartsUsed: Connects Service and PartsUsed
+            UsedParts: Connects PartsUsed and Parts

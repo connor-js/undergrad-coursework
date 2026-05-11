@@ -1,0 +1,18 @@
+USE CarCompanyDB;
+
+-- Drop tables in reverse dependency order so FKs do not block.
+DROP TABLE IF EXISTS Accounting;
+DROP TABLE IF EXISTS LoanPayment;
+DROP TABLE IF EXISTS Loan;
+DROP TABLE IF EXISTS ServiceParts;
+DROP TABLE IF EXISTS Service;
+DROP TABLE IF EXISTS Sales;
+DROP TABLE IF EXISTS Vehicle;
+DROP TABLE IF EXISTS CustomerPhone;
+DROP TABLE IF EXISTS Customer;
+DROP TABLE IF EXISTS `User`;
+DROP TABLE IF EXISTS Department;
+DROP TABLE IF EXISTS Division;
+DROP TABLE IF EXISTS Role;
+
+DROP DATABASE IF EXISTS CarCompanyDB;
