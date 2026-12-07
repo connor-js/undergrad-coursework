@@ -1,0 +1,15 @@
+.DS_Store
+*.o
+a.out
+vgcore.*
+cmake-build-*/
+.idea/
+__pycache__/
+*.pyc
+node_modules/
+.Rhistory
+.RData
+lex.yy.c
+y.tab.*
+y.output
+.env
